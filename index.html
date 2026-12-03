@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Open in Outlook</title>
+<style>
+/* Helper for TL Desk: hands an email to the Outlook Android app. The email travels in the #hash, which browsers never send to a server. */
+:root{--paper:#f2ece0;--card:#fffcf5;--ink:#1b1916;--mute:#5f584d;--cobalt:#4a6ee0;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px 16px 40px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+p{margin:0 0 14px;color:var(--mute)}
+a.btn,button{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font:700 18px system-ui,sans-serif;text-decoration:none;margin:0 0 12px;cursor:pointer}
+a.btn{background:var(--cobalt);color:#fff}
+a.alt{background:var(--card);color:var(--ink);font-size:16px;min-height:48px}
+.f{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;margin:0 0 8px}
+.f b{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.f b button{width:auto;min-height:34px;font-size:14px;padding:0 12px;margin:0;box-shadow:none;background:#fff;border-width:1.5px}
+.f div{white-space:pre-wrap;word-break:break-word;font-size:15px}
+.err{background:#fbe0dc;border:2px solid var(--ink);border-radius:10px;padding:12px}
+details{margin-top:18px}summary{cursor:pointer;color:var(--mute);min-height:40px}
+</style>
+</head>
+<body>
+<main id="app"><p>Loading…</p></main>
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let m=null;
+try{m=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+if(!m||typeof m!=='object'){app.innerHTML='<div class="err">No email found in this link. Go back to TL Desk and tap the Outlook button again.</div>'}
+else{
+  const list=s=>String(s||'').split(/[;,]\s*/).map(x=>x.trim()).filter(Boolean).join(',');
+  const q=(pairs)=>pairs.filter(p=>p[1]).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  const to=list(m.to),cc=list(m.cc),sub=m.subject||'',body=m.body||'';
+  // 1) Outlook's own compose link, through an Android intent so Chrome hands it to the app
+  const olQ=q([['to',to],['cc',cc],['subject',sub],['body',body]]);
+  const outlook='intent://compose?'+olQ+'#Intent;scheme=ms-outlook;package=com.microsoft.office.outlook;end';
+  // 2) Standard mailto, sent to the Outlook app
+  const mq=q([['cc',cc],['subject',sub],['body',body]]);
+  const mailIntent='intent:'+encodeURIComponent(to).replace(/%40/g,'@').replace(/%2C/g,',')+(mq?'?'+mq:'')+'#Intent;scheme=mailto;action=android.intent.action.SENDTO;package=com.microsoft.office.outlook;end';
+  // 3) Plain mailto (lets Android ask which app)
+  const mailto='mailto:'+encodeURIComponent(to).replace(/%40/g,'@').replace(/%2C/g,',')+(mq?'?'+mq:'');
+  const fld=(k,v,id)=>v?`<div class="f"><b>${k}<button data-c="${id}">Copy</button></b><div>${esc(v)}</div></div>`:'';
+  app.innerHTML=`<h1>Open in Outlook</h1><p>Tap the blue button. Outlook opens with everything filled in.</p>
+  <a class="btn" id="go" href="${esc(outlook)}">Open in Outlook</a>
+  <a class="btn alt" href="${esc(mailIntent)}">Not filled in? Try this one</a>
+  <a class="btn alt" href="${esc(mailto)}">Choose another mail app</a>
+  <details><summary>Show the email (copy by hand)</summary>
+  ${fld('To',m.to,'to')}${fld('CC',m.cc,'cc')}${fld('Subject',sub,'subject')}${fld('Body',body,'body')}</details>`;
+  // Try to open Outlook straight away. If Chrome wants a tap first, the blue button is there.
+  setTimeout(()=>{try{location.href=outlook}catch(_){}},150);
+  app.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const v=m[b.dataset.c]||'';
+    try{await navigator.clipboard.writeText(v);b.textContent='Copied'}catch(_){b.textContent='Hold to copy'}setTimeout(()=>b.textContent='Copy',1500)});
+}
+}
+</script>
+</body>
+</html>
