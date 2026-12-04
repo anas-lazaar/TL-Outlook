@@ -38,23 +38,21 @@ else{
   const list=s=>String(s||'').split(/[;,]\s*/).map(x=>x.trim()).filter(Boolean).join(',');
   const q=(pairs)=>pairs.filter(p=>p[1]).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
   const to=list(m.to),cc=list(m.cc),sub=m.subject||'',body=m.body||'';
-  // 1) Outlook's own compose link, through an Android intent so Chrome hands it to the app
+  // 3) Outlook's own compose link (ms-outlook://compose). Outlook for Android answers "Redirect failed", so it is only a last resort.
   const olQ=q([['to',to],['cc',cc],['subject',sub],['body',body]]);
   const outlook='intent://compose?'+olQ+'#Intent;scheme=ms-outlook;package=com.microsoft.office.outlook;end';
-  // 2) Standard mailto, sent to the Outlook app
+  // 1) Main button: standard mailto, sent straight to the Outlook app. No automatic jump: the page waits for a tap.
   const mq=q([['cc',cc],['subject',sub],['body',body]]);
   const mailIntent='intent:'+encodeURIComponent(to).replace(/%40/g,'@').replace(/%2C/g,',')+(mq?'?'+mq:'')+'#Intent;scheme=mailto;action=android.intent.action.SENDTO;package=com.microsoft.office.outlook;end';
-  // 3) Plain mailto (lets Android ask which app)
+  // 2) Plain mailto (lets Android ask which app)
   const mailto='mailto:'+encodeURIComponent(to).replace(/%40/g,'@').replace(/%2C/g,',')+(mq?'?'+mq:'');
   const fld=(k,v,id)=>v?`<div class="f"><b>${k}<button data-c="${id}">Copy</button></b><div>${esc(v)}</div></div>`:'';
   app.innerHTML=`<h1>Open in Outlook</h1><p>Tap the blue button. Outlook opens with everything filled in.</p>
-  <a class="btn" id="go" href="${esc(outlook)}">Open in Outlook</a>
-  <a class="btn alt" href="${esc(mailIntent)}">Not filled in? Try this one</a>
+  <a class="btn" id="go" href="${esc(mailIntent)}">Open in Outlook</a>
   <a class="btn alt" href="${esc(mailto)}">Choose another mail app</a>
+  <a class="btn alt" href="${esc(outlook)}">Old Outlook link (may say Redirect failed)</a>
   <details><summary>Show the email (copy by hand)</summary>
   ${fld('To',m.to,'to')}${fld('CC',m.cc,'cc')}${fld('Subject',sub,'subject')}${fld('Body',body,'body')}</details>`;
-  // Try to open Outlook straight away. If Chrome wants a tap first, the blue button is there.
-  setTimeout(()=>{try{location.href=outlook}catch(_){}},150);
   app.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const v=m[b.dataset.c]||'';
     try{await navigator.clipboard.writeText(v);b.textContent='Copied'}catch(_){b.textContent='Hold to copy'}setTimeout(()=>b.textContent='Copy',1500)});
 }
