@@ -47,12 +47,14 @@ else{
   // 2) Plain mailto (lets Android ask which app)
   const mailto='mailto:'+encodeURIComponent(to).replace(/%40/g,'@').replace(/%2C/g,',')+(mq?'?'+mq:'');
   const fld=(k,v,id)=>v?`<div class="f"><b>${k}<button data-c="${id}">Copy</button></b><div>${esc(v)}</div></div>`:'';
-  app.innerHTML=`<h1>Open in Outlook</h1><p>Tap the blue button. Outlook opens with everything filled in.</p>
+  app.innerHTML=`<h1>Open in Outlook</h1><p>Opening Outlook… If it does not open, tap the blue button.</p>
   <a class="btn" id="go" href="${esc(mailIntent)}">Open in Outlook</a>
   <a class="btn alt" href="${esc(mailto)}">Choose another mail app</a>
   <a class="btn alt" href="${esc(outlook)}">Old Outlook link (may say Redirect failed)</a>
   <details><summary>Show the email (copy by hand)</summary>
   ${fld('To',m.to,'to')}${fld('CC',m.cc,'cc')}${fld('Subject',sub,'subject')}${fld('Body',body,'body')}</details>`;
+  // Open Outlook straight away, as if the blue button was tapped. The buttons stay for a second try.
+  setTimeout(()=>{try{location.href=mailIntent}catch(_){}},50);
   app.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const v=m[b.dataset.c]||'';
     try{await navigator.clipboard.writeText(v);b.textContent='Copied'}catch(_){b.textContent='Hold to copy'}setTimeout(()=>b.textContent='Copy',1500)});
 }
