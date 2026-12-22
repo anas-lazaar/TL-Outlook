@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nudge</title>
+<meta name="claude:search" content="Hero section for Nudge, an invented tool that does a studio's boring office jobs. It looks like an ordinary white software page until you press the button: the page itself becomes a chain reaction. Letters dip like piano keys, menu links swing, a fan blows an invoice under a stamp, marbles pour into a folder and a blind turns the page black. Rube Goldberg machine, recorded physics.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nudge.css">
+<style>html,body{margin:0;background:#fff}</style>
+</head>
+<body>
+<main id="nudge"></main>
+<noscript><p style="font:20px/1.4 sans-serif;padding:2em">Press once. The rest happens. Nudge sends the invoice, files it and tells your team.</p></noscript>
+<script type="module">
+import { mount } from './nudge.js';
+const section = mount(document.getElementById('nudge'));
+window.__section = section;
+
+// One clock for the page. A script can take it over: set __manual, then call __step(dt).
+let time = 0, last = 0;
+window.__step = (dt) => { time += dt; section.frame(time, dt); };
+requestAnimationFrame(function tick(now) {
+  const dt = last ? (now - last) / 1000 : 1 / 60; last = now;
+  if (!window.__manual) window.__step(dt);
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>
