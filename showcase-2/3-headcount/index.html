@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Headcount</title>
+<meta name="claude:search" content="Data section for Headcount, an invented survey company. No charts: 5,000 tiny people in a sports hall jog across the floor and stand in the shape of the answer. Ask when they went to bed, how they get to work, how many live at home. Follow anyone, colour jackets by one answer, and walk in yourself in a yellow coat. three.js crowd, instancing.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="headcount.css">
+<style>html,body{margin:0;background:#152544}</style>
+</head>
+<body>
+<main id="headcount"></main>
+<noscript><p style="font:20px/1.4 sans-serif;padding:2em;color:#fff">Ask 5,000 people. Pick a question. They’ll walk to their answer. Sample data: these people are made up, and so is Headcount.</p></noscript>
+<script type="module">
+import { mount } from './headcount.js';
+const section = mount(document.getElementById("headcount"));
+window.__section = section;
+
+// One clock for the page. A script can take it over: set __manual, then call __step(dt).
+let time = 0, last = 0;
+window.__step = (dt) => { time += dt; section.frame(time, dt); };
+requestAnimationFrame(function tick(now) {
+  const dt = last ? (now - last) / 1000 : 1 / 60; last = now;
+  if (!window.__manual) window.__step(dt);
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>
