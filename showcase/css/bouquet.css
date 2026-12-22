@@ -8,7 +8,7 @@
 .bouquet .top .cta{border:2px solid;border-radius:99px;padding:10px 20px;transition:background .2s,color .2s}
 .bouquet .top .cta:hover{background:var(--ink);color:var(--ground)}
 .bouquet .price{position:absolute;z-index:0;left:calc(var(--x) - .05em);top:clamp(64px,9svh,92px);font:min(18.6vw,46svh)/1 Dela,Impact,sans-serif;letter-spacing:-.075em;color:var(--price);font-variant-numeric:tabular-nums;white-space:nowrap}
-.bouquet .buy{position:absolute;z-index:3;left:var(--x);bottom:clamp(100px,14.5svh,128px);width:min(40vw,560px)}
+.bouquet .buy{position:absolute;z-index:3;left:var(--x);bottom:clamp(100px,14.5svh,128px);width:clamp(300px,39vw,800px)}
 .bouquet h2{font:clamp(30px,3.4vw,66px)/1.06 Dela,Impact,sans-serif;letter-spacing:-.035em;text-wrap:balance}
 .bouquet .stems{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin:clamp(12px,2svh,22px) 0 6px}
 .bouquet .stems button{width:46px;height:46px;border-radius:50%;border:2px solid;font-size:26px;line-height:1;display:grid;place-items:center;transition:background .2s,color .2s}

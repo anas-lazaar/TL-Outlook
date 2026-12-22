@@ -10,7 +10,7 @@
 .jelly input::placeholder{color:#8f5570;opacity:1}
 .jelly form button{background:#e5003f;color:#fff;border-radius:15px;padding:0 24px;font-size:19px;font-weight:700;white-space:nowrap;transition:background .2s,transform .35s cubic-bezier(.3,2.4,.5,1)}
 .jelly form button:hover{background:#4b0626;transform:scale(1.04,.95)}
-.jelly .note{font-size:clamp(17px,1.1vw,21px);line-height:1.4;margin:12px 4px 0;font-weight:500;min-height:2.8em}
+.jelly .note{font-size:clamp(17px,1.1vw,21px);line-height:1.4;margin:12px 4px 0;font-weight:500;min-height:2.8em;text-wrap:balance}
 .jelly .links{position:absolute;z-index:2;inset:auto 0 0;padding:20px clamp(18px,4vw,72px) 22px;display:flex;flex-wrap:wrap;gap:4px 34px;align-items:center;font-size:17px;font-weight:600;background:#e5003f;color:#fff}
 .jelly .links p{margin-left:auto;font-weight:500}
 .jelly .links .quiet{padding:9px 0}

@@ -63,8 +63,8 @@ const MESH_FS = `#version 300 es
 precision highp float; in vec2 v; out vec4 o; uniform sampler2D T; uniform vec3 C;
 void main(){ float a=smoothstep(.36,.62,texture(T,v).a); if(a<.004) discard; o=vec4(C*a,a); }`;
 const BLUR = `#version 300 es
-precision highp float; in vec2 v; out vec4 o; uniform sampler2D T; uniform vec2 D;
-void main(){ vec4 s=vec4(0); float w=0.; for(int i=-8;i<=8;i++){ float k=exp(-float(i*i)/26.); s+=texture(T,v+D*float(i))*k; w+=k; } o=s/w; }`;
+precision highp float; in vec2 v; out vec4 o; uniform sampler2D T; uniform vec2 D; uniform float L;
+void main(){ vec4 s=vec4(0); float w=0.; for(int i=-8;i<=8;i++){ float k=exp(-float(i*i)/26.); s+=textureLod(T,v+D*float(i),L)*k; w+=k; } o=s/w; }`;
 const LIT = `#version 300 es
 precision highp float; in vec2 v; out vec4 o;
 uniform sampler2D T,A,B; uniform vec2 R; uniform float uFloor,uT,uK; uniform vec3 uBg;
@@ -77,7 +77,7 @@ vec3 bg(vec2 p){ // wall, floor and soft contact light
   c=mix(c*vec3(1.03,.96,.95),c,smoothstep(f-.004,f+.004,y));
   return c; }
 void main(){
-  vec2 px=1./R; vec4 m=texture(T,v); float e=2.6;
+  vec2 px=1./R; vec4 m=texture(T,v); float e=3.4;
   vec3 back=bg(v);
   // tinted light that falls through the jelly on to the wall and floor
   vec4 sh=texture(B,v+vec2(-.012,.030)*vec2(R.y/R.x,1.)); vec4 sh2=texture(A,v+vec2(-.006,.013)*vec2(R.y/R.x,1.));
@@ -87,7 +87,7 @@ void main(){
   float hx=H(v+vec2(px.x*e,0.))-H(v-vec2(px.x*e,0.)), hy=H(v+vec2(0.,px.y*e))-H(v-vec2(0.,px.y*e));
   float gx=texture(A,v+vec2(px.x*e*3.,0.)).a-texture(A,v-vec2(px.x*e*3.,0.)).a, gy=texture(A,v+vec2(0.,px.y*e*3.)).a-texture(A,v-vec2(0.,px.y*e*3.)).a;
   float h=H(v);
-  vec3 n=normalize(vec3(-vec2(hx*5.6+gx*2.0,hy*5.6+gy*2.0)*uK,1.));
+  vec3 n=normalize(vec3(-vec2(hx*4.3+gx*1.55,hy*4.3+gy*1.55)*uK,1.));
   // refraction: look through the lens at whatever is behind
   vec2 rv=v-n.xy*vec2(R.y/R.x,1.)*.045*h;
   vec3 col=m.rgb/max(m.a,.001); vec4 far=texture(B,rv);
@@ -119,7 +119,8 @@ export function jelly(el) {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
   const tex = {}; const texOf = ch => tex[ch] ??= (() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, glyph(ch).c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return t; })();
   let fb = [];
-  const target = (w, h) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; };
+  const deep = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float'); // 16-bit heights keep the highlights smooth
+  const target = (w, h, mip) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); deep && !mip ? gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null) : gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; };
 
   let W = 1, H = 1, k = 1, floor = 1, size = 200, B = [], queue = [], drag = null, ptr = { x: -999, y: -999, vx: 0, vy: 0 }, acc = 0, hue = 0, started = false;
   const R = rng(3), WORD = 'BLOB', input = $('input', el), form = $('form', el), note = $('.note', el);
@@ -161,14 +162,14 @@ export function jelly(el) {
     const [m, a1, a2, b1, b2] = fb; gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.viewport(0, 0, m.w, m.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(pM.p); gl.uniform2f(pM.u.R, W, H); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     for (const b of B) { b.skin(); b.tc ??= new Float32Array(b.gv.flatMap(g => [g.u, g.v])); gl.bindBuffer(gl.ARRAY_BUFFER, vP); gl.bufferData(gl.ARRAY_BUFFER, b.p, gl.DYNAMIC_DRAW); const p = pM.at('p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, vT); gl.bufferData(gl.ARRAY_BUFFER, b.tc, gl.DYNAMIC_DRAW); const q = pM.at('t'); gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 2, gl.FLOAT, false, 0, 0); bind(0, texOf(b.ch), pM.u.T); gl.uniform3fv(pM.u.C, b.col); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0); }
     gl.disable(gl.BLEND);
-    const blur = (src, dst, dx, dy) => { pass(pB, dst); bind(0, src.t, pB.u.T); gl.uniform2f(pB.u.D, dx, dy); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-    const s1 = size * .0068 / W, s2 = size * .017 / W, as = W / H; blur(m, a1, s1, 0); blur(a1, a2, 0, s1 * as); blur(a2, b1, s2, 0); blur(b1, b2, 0, s2 * as);
+    const blur = (src, dst, dx, dy, lod = 0) => { pass(pB, dst); bind(0, src.t, pB.u.T); gl.uniform1f(pB.u.L, lod); gl.uniform2f(pB.u.D, dx, dy); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    const s1 = size * .0068 / W, s2 = size * .017 / W, as = W / H; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.t); gl.generateMipmap(gl.TEXTURE_2D); blur(m, a1, s1, 0, Math.max(0, Math.log2(s1 * m.w))); blur(a1, a2, 0, s1 * as); blur(a2, b1, s2, 0); blur(b1, b2, 0, s2 * as);
     pass(pL, null); bind(0, m.t, pL.u.T); bind(1, a2.t, pL.u.A); bind(2, b2.t, pL.u.B); gl.uniform2f(pL.u.R, cv.width, cv.height); gl.uniform1f(pL.u.uFloor, floor / H); gl.uniform1f(pL.u.uT, reduced ? 0 : t % 10); gl.uniform1f(pL.u.uK, k * size / 260); gl.uniform3f(pL.u.uBg, 1, .80, .86); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   const api = {
     resize() {
       cv.style.height = el.clientHeight - $('.links', el).offsetHeight + 'px'; const w = cv.clientWidth, h = cv.clientHeight; if (w === W && h === H && started) return; const wide = Math.abs(w - W) > 4; W = w; H = h; k = dpr(1.75); cv.width = W * k; cv.height = H * k; floor = H;
-      fb.forEach(f => { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); }); const q = .5; fb = [target(cv.width, cv.height), ...[0, 0, 0, 0].map(() => target(Math.ceil(cv.width * q), Math.ceil(cv.height * q)))]; if (wide || !started) word(); started = true;
+      fb.forEach(f => { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); }); const q = .5; fb = [target(cv.width, cv.height, true), ...[0, 0, 0, 0].map(() => target(Math.ceil(cv.width * q), Math.ceil(cv.height * q)))]; if (wide || !started) word(); started = true;
     },
     frame(t, dt) {
       while (queue.length && queue[0]) spawn(queue.shift());

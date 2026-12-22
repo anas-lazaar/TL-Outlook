@@ -356,7 +356,7 @@ export function train(el) {
       el.style.setProperty('--sway', reduced ? 0 : (Math.sin(t * 9) * Math.sin(t * 2.3)).toFixed(3));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
-    set(v) { u = v; target = null; hold = 0; vis = -1; },
+    set(v) { u = v; target = null; hold = 0; rewind = false; vis = -1; },
   };
 }
 export const TRAIN_STOPS = STOPS, TRAIN_LENGTH = LENGTH;
