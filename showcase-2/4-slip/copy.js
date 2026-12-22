@@ -1,0 +1,33 @@
+// Every word on the page. ml is a whole number, never 0.
+export const COPY = {
+  heading: 'Make a pot. We’ll tell you what it is.',
+  say: {
+    mug: (ml) => `That’s a mug. It holds ${ml} ml, so ${ml < 120 ? 'an espresso' : ml < 290 ? 'a small coffee' : ml < 700 ? 'a big coffee' : 'no sleep tonight'}.`,
+    bowl: (ml) => `That’s a bowl. ${ml < 260 ? 'One scoop' : ml < 900 ? 'Two scoops, maybe three' : 'Enough for everyone'}.`,
+    vase: () => 'That’s a vase. Good for tulips, bad for soup.',
+    plate: () => 'That’s a plate. Keep the sauce thick.',
+    egg: () => 'That’s an egg cup. Or a hat for an egg.',
+    none: (ml) => ml < 5 ? 'We don’t know either. It holds almost nothing.' : `We don’t know either. It holds ${ml} ml.`,
+  },
+  fell: 'Too thin. Everyone does this once.',
+  kiln: 'Two days in real life. Four seconds here.',
+  word: { clay: 'CLAY', mug: 'MUG', bowl: 'BOWL', vase: 'VASE', plate: 'PLATE', egg: 'EGG CUP', none: 'HMM', fell: 'OOPS' },
+  hint: { shape: 'Drag the clay out, in or up. Press the middle to open it.', glaze: 'Pick a glaze. Hold over the pot to pour.', bare: 'No glaze yet. You can still fire it.' },
+  size: (m) => `${m.height.toFixed(1)} cm tall, ${m.width.toFixed(1)} cm wide.${m.capacity >= 5 ? ` Holds ${Math.round(m.capacity)} ml.` : ''}`,
+  steps: { shape: 'Shape', glaze: 'Glaze', fire: 'Fire' }, stepsLabel: 'Steps',
+  glazes: [['blue', 'Deep blue'], ['tomato', 'Tomato'], ['milk', 'Milk white'], ['green', 'Bottle green']], glazesLabel: 'Glazes', pour: 'Pour for me',
+  again: 'Take new clay', save: 'Save a picture', saved: 'Picture saved.',
+  book: { mug: 'Book the mug class', bowl: 'Book the bowl class', vase: 'Book the vase class', plate: 'Book the plate class', egg: 'Book the egg cup class', none: 'Book the first class' },
+  line: {
+    mug: 'Learn to make one that stands up. Mugs, Saturday at 10:00, 2 hours, €48.',
+    bowl: 'Learn to make one that matches. Bowls, Sunday at 11:00, 2 hours, €48.',
+    vase: 'Learn to make one that holds water. Vases, Thursday at 18:30, 3 hours, €62.',
+    plate: 'Learn to make one that lies flat. Plates, Friday at 18:00, 2 hours, €52.',
+    egg: 'Learn to make six the same. Egg cups, Saturday at 14:00, 1 hour, €28.',
+    none: 'Learn to make one on purpose. First pots, Sunday at 14:00, 2 hours, €42.',
+  },
+  booked: 'We’d save you a seat, but Slip isn’t real.',
+  small: 'Slip is an invented studio. Classes and prices are examples.',
+  clayLabel: 'The clay on the wheel. Up and down choose a height. Left and right push it in or pull it out. Shift with up and down raises or lowers it. Space opens the middle, or pours when you are glazing.',
+  picture: (name, ml) => `${name}, ${ml < 5 ? 'holds almost nothing' : `holds ${ml} ml`}`, still: 'A deep blue fired pot in front of a pale green wall.',
+};
