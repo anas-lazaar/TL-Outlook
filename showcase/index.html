@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five living sections</title>
+<meta name="claude:search" content="A showcase of five animated website sections for five invented brands: a night train window hero, a bed linen hero with cloth physics, a watch that comes apart as you scroll, flower pricing that grows a bouquet, and a footer where typed letters become jelly. Every section responds to dragging, clicking or typing. Also known as a landing page gallery, WebGL demo or web design reel.">
+<meta name="description" content="Five animated web sections for five invented brands, built with WebGL, cloth and soft-body physics, and canvas.">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/train.css">
+<link rel="stylesheet" href="css/cloth.css">
+<link rel="stylesheet" href="css/watch.css">
+<link rel="stylesheet" href="css/bouquet.css">
+<link rel="stylesheet" href="css/jelly.css">
+</head><body>
+<section class="sec train" id="train" aria-label="Midnatt night train">
+  <canvas aria-hidden="true"></canvas>
+  <div class="win"></div><div class="wallight"></div>
+  <header class="top">
+    <a class="logo" href="#train"><svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><path d="M13 1a12 12 0 1 0 12 12A9.4 9.4 0 0 1 13 1Z"/></svg>Midnatt</a>
+    <nav aria-label="Midnatt"><a href="#train">Route</a><a href="#train">Cabins</a><a href="#train">Breakfast</a></nav>
+    <a class="cta" href="#train">Book a cabin</a>
+  </header>
+  <div class="say"><h1>Fall asleep in Stockholm. Wake up in the Arctic.</h1></div>
+  <div class="things" aria-hidden="true">
+    <svg viewBox="0 0 300 260">
+      <defs>
+        <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#6b4116"/><stop offset=".3" stop-color="#f6d692"/><stop offset=".5" stop-color="#c08a3e"/><stop offset=".85" stop-color="#7a4b1c"/><stop offset="1" stop-color="#d9a95c"/></linearGradient>
+        <linearGradient id="op" x1="0" x2="1" y2=".5"><stop offset="0" stop-color="#cfc9c2"/><stop offset=".4" stop-color="#fbf7f0"/><stop offset="1" stop-color="#a39b95"/></linearGradient>
+        <radialGradient id="lit" cx=".5" cy=".78" r=".85"><stop offset="0" stop-color="#fffbe8"/><stop offset=".45" stop-color="#ffdc9a"/><stop offset="1" stop-color="#f29a45"/></radialGradient>
+        <radialGradient id="halo"><stop offset="0" stop-color="#ffbe6a" stop-opacity=".62"/><stop offset=".4" stop-color="#ff9a3c" stop-opacity=".2"/><stop offset="1" stop-color="#ff8a2c" stop-opacity="0"/></radialGradient>
+        <linearGradient id="tea" x1="0" x2="1"><stop offset="0" stop-color="#7d2c08"/><stop offset=".35" stop-color="#d9752a"/><stop offset="1" stop-color="#6e2406"/></linearGradient>
+        <linearGradient id="sil" x1="0" x2="1"><stop offset="0" stop-color="#5d6167"/><stop offset=".25" stop-color="#eef1f3"/><stop offset=".5" stop-color="#8d9298"/><stop offset=".8" stop-color="#d4d8dc"/><stop offset="1" stop-color="#4c5056"/></linearGradient>
+      </defs>
+      <circle class="on" cx="205" cy="92" r="230" fill="url(#halo)"/>
+      <ellipse cx="205" cy="257" rx="60" ry="5" fill="#000" opacity=".4"/>
+      <path d="M160 256q0-12 45-14 45 2 45 14z" fill="url(#br)"/><rect x="200" y="104" width="10" height="140" fill="url(#br)"/><circle cx="205" cy="112" r="11" fill="url(#br)"/>
+      <path class="off" d="M128 108a77 80 0 0 1 154 0q-77 14-154 0z" fill="url(#op)"/>
+      <path class="on" d="M128 108a77 80 0 0 1 154 0q-77 14-154 0z" fill="url(#lit)"/>
+      <path d="M128 108q77 14 154 0l0 4q-77 14-154 0z" fill="#8a5a24"/><circle cx="205" cy="27" r="6" fill="url(#br)"/>
+      <g class="tea">
+        <ellipse cx="62" cy="257" rx="46" ry="4" fill="#000" opacity=".4"/>
+        <path class="spoon" d="M71 232 88 126q6-12 11-3 3 12-7 14L76 233z" fill="url(#sil)"/>
+        <path d="M34 152h56l-3 96H37z" fill="#dff0ff" opacity=".22"/><path d="M36 170h52l-2 76H38z" fill="url(#tea)" opacity=".93"/><ellipse cx="62" cy="170" rx="26" ry="4" fill="#f09a4c"/>
+        <path d="M34 152h56" stroke="#fff" stroke-width="1.6" opacity=".7"/><path d="M41 156v32" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+        <path fill-rule="evenodd" d="M31 196h62l-3 56H34zM44 206a9 9 0 1 0 .1 0zM62 206a9 9 0 1 0 .1 0zM80 206a9 9 0 1 0 .1 0zM40 230h44l-1 5H41z" fill="url(#sil)"/>
+        <path d="M91 200q24-3 21 17-3 18-22 17" fill="none" stroke="url(#sil)" stroke-width="6"/><path d="M27 251h70v5H27z" fill="url(#sil)"/>
+      </g>
+    </svg>
+  </div>
+  <div class="ledge"><div class="shelf"></div>
+    <div class="row">
+      <div class="now"><span class="clock">18:08</span><p aria-live="off"><b class="where">Stockholm</b><span class="note">Doors close. Kettle on.</span></p></div>
+      <div class="line">
+        <label class="vh" for="t-range">Time of the journey</label>
+        <input id="t-range" type="range" min="0" max="994" value="0" step="1">
+        <ol class="stops"><li><button type="button" style="left:0%">Stockholm</button></li><li><button type="button" style="left:24.35%">Sundsvall</button></li><li><button type="button" style="left:38.8%">Umeå</button></li><li><button type="button" style="left:61.1%">Boden</button></li><li><button type="button" style="left:80.3%">Kiruna</button></li><li><button type="button" style="left:87.8%">Abisko</button></li><li><button type="button" style="left:100%">Narvik</button></li></ol>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec cloth" id="cloth" aria-label="Varal bed linen">
+  <canvas aria-hidden="true"></canvas>
+  <header class="top">
+    <a class="logo" href="#cloth">Varal</a>
+    <nav aria-label="Varal"><a href="#cloth">Sheets</a><a href="#cloth">Pillowcases</a><a href="#cloth">Towels</a></nav>
+    <a class="cta" href="#cloth">Shop bed linen</a>
+  </header>
+  <h1 class="vh">Dried in Atlantic wind. Bed linen from Ericeira, washed once and hung outside for a day.</h1>
+  <div class="foot">
+    <p class="how">Drag the sheet. Take a peg off to let it go. <button class="rehang" type="button" hidden>Hang it back up</button></p>
+    <label class="breeze" for="c-wind">Wind <input class="wind" id="c-wind" type="range" min="0.15" max="2" step="0.01" value="1"></label>
+    <fieldset><legend>Dye</legend>
+      <button type="button" data-dye="tomato" aria-pressed="true" style="--c:#e23a1e" aria-label="Tomato"></button>
+      <button type="button" data-dye="butter" aria-pressed="false" style="--c:#f7c83a" aria-label="Butter"></button>
+      <button type="button" data-dye="salt" aria-pressed="false" style="--c:#fbf8f1" aria-label="Salt"></button>
+      <button type="button" data-dye="indigo" aria-pressed="false" style="--c:#3f66d6" aria-label="Indigo"></button>
+    </fieldset>
+  </div>
+</section>
+<section class="watch" id="watch" aria-label="Pell Three watch">
+  <div class="pin">
+    <canvas aria-hidden="true"></canvas>
+    <header class="top"><a class="logo" href="#watch">Pell</a><nav aria-label="Pell"><a href="#watch">Watches</a><a href="#watch">Repairs</a><a href="#watch">Workshop</a></nav><a class="cta" href="#watch">Order the Three</a></header>
+    <div class="cap" data-in="0" data-out=".11"><h2>A watch, taken apart while it runs.</h2><p>Scroll to open the Pell Three. The hands show your time, and the wheels turn at their real speeds.</p></div>
+    <svg aria-hidden="true"><path class="leads"/></svg>
+    <ul class="tags"><li data-k="glass" data-up>Crystal</li><li data-k="hour">Hands</li><li data-k="dial" data-up>Dial</li><li data-k="plate">Main plate</li><li data-k="barrel" data-up>Mainspring</li><li data-k="fourth">Wheels</li><li data-k="balance" data-up>Balance</li><li data-k="bridges">Bridges</li><li data-k="body" data-up>Case</li><li data-k="back">Case back</li></ul>
+    <div class="cap low" data-in=".39" data-out=".525"><h3>The mainspring stores the day.</h3><p>Turn the crown 30 times and this blue coil tightens. It then pushes the wheels for 42 hours.</p></div>
+    <div class="cap low" data-in=".54" data-out=".665"><h3>Three wheels count it out.</h3><p>The first turns once an hour and carries the minute hand. The last turns once a minute and carries the seconds.</p></div>
+    <div class="cap low" data-in=".68" data-out=".785"><h3>The tick happens here.</h3><p>Two rubies catch one tooth, then let the next one go. That is five ticks a second.</p></div>
+    <div class="cap low" data-in=".80" data-out=".895"><h3>The balance keeps the beat.</h3><p>It swings out, and a spring thinner than a hair pulls it back. Every swing takes the same time.</p></div>
+    <div class="cap" data-in=".93" data-out="1"><h3>Closed again, and still on time.</h3><p>The Pell Three. Hand-wound, 36 mm steel case, salmon dial. €2,850.</p><a class="cta" href="#watch">Order the Three</a></div>
+    <div class="bar"><div class="meter"></div></div>
+  </div>
+</section>
+<section class="sec bouquet" id="bouquet" aria-label="Bunch flower prices">
+  <div class="price" aria-hidden="true">€33</div>
+  <canvas aria-hidden="true"></canvas>
+  <header class="top"><a class="logo" href="#bouquet">Bunch</a><nav aria-label="Bunch"><a href="#bouquet">Flowers</a><a href="#bouquet">Delivery</a><a href="#bouquet">Our growers</a></nav><a class="cta" href="#bouquet">Send flowers</a></header>
+  <div class="buy">
+    <h2>€3 a stem. Delivery included.</h2>
+    <div class="stems"><button class="less" type="button" aria-label="Remove one stem">−</button><label class="vh" for="b-stems">Number of stems</label><input id="b-stems" type="range" min="3" max="25" value="11"><button class="more" type="button" aria-label="Add one stem">+</button></div>
+    <p class="what"><b class="count">11 stems</b>: <span class="list"></span></p>
+    <a class="order" href="#bouquet">Order this bunch<span class="vh"> for <span class="vhprice">€33</span></span></a>
+  </div>
+  <div class="months" role="group" aria-label="Delivery month"><button type="button">Jan</button><button type="button">Feb</button><button type="button">Mar</button><button type="button">Apr</button><button type="button">May</button><button type="button">Jun</button><button type="button">Jul</button><button type="button">Aug</button><button type="button">Sep</button><button type="button">Oct</button><button type="button">Nov</button><button type="button">Dec</button></div>
+</section>
+<footer class="sec jelly" id="jelly" aria-label="Blob jelly">
+  <canvas aria-hidden="true"></canvas>
+  <div class="ask">
+    <h2>Type your email. It turns into jelly.</h2>
+    <form novalidate><label class="vh" for="j-mail">Email address</label><div class="field"><input id="j-mail" type="email" placeholder="ana@home.com" autocomplete="off" spellcheck="false"><button type="submit">Get new flavours</button></div><p class="note" role="status">One letter a month with a recipe in it. You can pick up any letter below and throw it.</p></form>
+  </div>
+  <div class="links"><a class="quiet" href="#jelly">Flavours</a><a class="quiet" href="#jelly">Shops</a><a class="quiet" href="#jelly">Weddings</a><a class="quiet" href="#jelly">Contact</a><p>Midnatt, Varal, Pell, Bunch and Blob are invented brands. Designed and coded by Claude.</p></div>
+</footer>
+<script type="module" src="js/main.js"></script></body></html>

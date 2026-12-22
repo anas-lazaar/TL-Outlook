@@ -1,0 +1,22 @@
+.cloth{color:#fff;font-family:Figtree,"Helvetica Neue",Arial,sans-serif;background:#7db4de}
+.cloth>canvas{touch-action:pan-y}
+.cloth .top{position:absolute;z-index:2;inset:clamp(12px,1.7vw,26px) clamp(18px,3.2vw,56px) auto;color:#0c1f5c;font-size:17px;font-weight:600}
+.cloth .logo{font:900 38px/1 Shoulders,Impact,sans-serif;letter-spacing:-.005em}
+.cloth .cta{background:#0f2a78;color:#fff;padding:13px 20px;border-radius:5px;transition:background .2s,transform .2s}
+.cloth .cta:hover{background:#0a1d57}.cloth .cta:active{transform:scale(.97)}
+.cloth .foot{position:absolute;z-index:2;inset:auto clamp(18px,3.2vw,56px) clamp(18px,3.4svh,38px);display:flex;gap:28px clamp(28px,5vw,84px);align-items:end;justify-content:space-between;pointer-events:none}
+.cloth .foot>*{pointer-events:auto}
+.cloth .how{font-size:clamp(17px,1.2vw,23px);line-height:1.4;font-weight:500;max-width:21em;pointer-events:none;min-height:2.8em}
+.cloth .how button{text-decoration:underline;text-underline-offset:4px;font-weight:700;pointer-events:auto;padding:6px 0}
+.cloth .how button[hidden]{display:none}
+.cloth fieldset{display:flex;gap:6px;align-items:center}
+.cloth legend{float:left;font-weight:600;font-size:16px;margin-right:10px;padding:0}
+.cloth [data-dye]{width:46px;height:46px;border-radius:50%;padding:6px;background-clip:content-box;background-color:var(--c);transition:transform .2s;border:2px solid transparent}
+.cloth [data-dye]:hover{transform:scale(1.08)}.cloth [data-dye][aria-pressed=true]{border-color:#fff}
+.cloth .breeze{display:flex;gap:14px;align-items:center;font-weight:600;font-size:16px}
+.cloth .wind{appearance:none;-webkit-appearance:none;width:clamp(120px,13vw,190px);height:44px;background:none;margin:0;cursor:grab;--t:linear-gradient(rgb(255 255 255/.55) 0 0) center/100% 3px no-repeat}
+.cloth .wind::-webkit-slider-runnable-track{height:26px;background:var(--t)}.cloth .wind::-moz-range-track{height:26px;background:var(--t)}
+.cloth .wind::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#f7c83a;border:0}
+.cloth .wind::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#f7c83a;border:0}
+@media(max-width:900px){.cloth .foot{flex-wrap:wrap;align-items:center;gap:6px 24px}.cloth .how{flex-basis:100%;font-size:17px;min-height:0}}
+@media(max-width:480px){.cloth legend{display:none}.cloth .wind{width:96px}.cloth fieldset{gap:2px;margin-left:-6px}}
