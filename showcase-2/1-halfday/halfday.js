@@ -199,7 +199,7 @@ export function mount(el, options = {}) {
 
   let last = null;
   ui.stage.addEventListener('pointermove', (e) => {
-    const [x, y] = local(e), t = e.timeStamp;
+    const [x, y] = local(e), t = window.__manual ? clock * 1000 : e.timeStamp;
     if (last && !drag) { const d = Math.max(8, Math.min(60, t - last[2])); view?.draught(x, y, (x - last[0]) / d, (y - last[1]) / d); }
     last = [x, y, t];
   });
