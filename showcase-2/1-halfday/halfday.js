@@ -480,7 +480,7 @@ function scene(canvas, { calm, words, light }) {
   }
   function aim() {
     const p = plan(set.a, set.b), z = p.l / 2 + .2 + p.slack * mix(.5, .4, tall) / p.ppt * DIST / N;
-    return { ppt: p.ppt, edge: seenAt(0, 0, z)[1], z, L: p.l };
+    return { ppt: p.ppt, edge: seenAt(0, 0, z)[1], z, L: p.l, shift: K * set.lay.h0, width: set.lay.width };
   }
   const arcY = (s) => { const k = (s - .5) / .445; return H * (small ? .062 : .06) + 10 + k * k * Math.min(H * .085, W * .11); };
   const lampR = () => clamp(Math.min(W, H * 1.5) * .054, 32, 78), sunR = () => clamp(Math.min(W, H * 1.5) * .025, 18, 40);
@@ -544,7 +544,7 @@ function scene(canvas, { calm, words, light }) {
     if (!blind) { gl.setRenderTarget(map); gl.setClearColor(0, 0); gl.clear(); gl.render(shade, cam); gl.setRenderTarget(null); }
 
     // camera: leans a little after the word, so both words sit in the middle
-    const shift = K * set.lay.h0, follow = clamp(lx / K, -1, 1) * mix(.52, .6, tall) * shift; vn(follow);
+    const follow = clamp(lx / K, -1, 1) * mix(.52, .6, tall) * viewNow.shift; vn(follow);
     slabZ.value = viewNow.z; u.uEdge.value = viewNow.z;
 
     // light on its wire
@@ -562,13 +562,13 @@ function scene(canvas, { calm, words, light }) {
     lamp.position.set(X * depth + follow, solveY, z); const ws = lr / viewNow.ppt * depth; lamp.scale.setScalar(ws); lamp.position.y -= ws * .42; lampU.uOn.value = smooth(16.9, 17.9, t);
     vec(cordU.uTint, night > .5 ? [.42, .20, .10] : [.16, .10, .20]); vec(cordU.uDark, night > .5 ? [.03, .008, .02] : [.03, .02, .10]); vec(capU.uTint, [mix(.95, .8, night), mix(.62, .42, night), mix(.22, .12, night)]); vec(capU.uDark, [mix(.25, .10, night), mix(.10, .03, night), .03]);
 
-    u.uPool.value.set(mix(-.5, follow * 1.15 + .9 * night, night), mix(-1, -.15, night)); u.uPoolR.value = mix(5.2, set.lay.width * mix(.74, .95, tall), night);
+    u.uPool.value.set(mix(-.5, follow * 1.15 + .9 * night, night), mix(-1, -.15, night)); u.uPoolR.value = mix(5.2, viewNow.width * mix(.74, .95, tall), night);
 
     // moth: circles the lamp, and its shadow crosses the word now and then
     const m = clock * 1.35, on = calm ? 0 : smooth(18.4, 19.4, t), wob = Math.sin(m * 2.7) * .22;
     const mr = ws * (1.7 + .35 * Math.sin(m * .61)); moth.position.set(lamp.position.x + Math.cos(m) * mr, lamp.position.y + ws * (.3 + .4 * Math.sin(m * 1.7)), lamp.position.z + Math.sin(m) * mr * .8 + ws * .5); moth.rotation.set(.3, -m + wob, .3 * Math.sin(m * 3.1)); moth.scale.setScalar(ws * .24); moth.visible = on > .01; mothU.uShow.value = on;
     const flap = .5 + .5 * Math.sin(clock * 27 + Math.sin(clock * 3)); u.uFlap.value = flap;
-    const g = clock * .42; u.uMoth.value.set(follow * 1.9 + Math.sin(g) * set.lay.width * .62, -.05 * L + Math.sin(g * 2.3) * L * .75, g * 1.3 + Math.cos(g * 2.1) * .8, on * .62);
+    const g = clock * .42; u.uMoth.value.set(follow * 1.9 + Math.sin(g) * viewNow.width * .62, -.05 * L + Math.sin(g * 2.3) * L * .75, g * 1.3 + Math.cos(g * 2.1) * .8, on * .62);
 
     if (!blind) { gl.setClearColor(0, 1); gl.clear(); gl.render(world, cam); }
     return { x: px, y: py, r: mix(sr, lr * .92, inLamp), left: px + R + 130 > W || (t > 12.6 && t < 16.8), below: W < 600 };
