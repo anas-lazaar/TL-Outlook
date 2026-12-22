@@ -11,22 +11,23 @@ const PAL = { bed: ['#fdf0dc', '#f9d3b4', '#f2b08e', '#e78873', '#d5636a', '#b84
 
 export function mount(el, options = {}) {
   const calm = options.calm ?? matchMedia('(prefers-reduced-motion: reduce)').matches; el.classList.add('hc');
-  let hall = null, town = null, crowd = null, scene = null, charts = {}, spot = null, q = null, asked = 0, told = false, you = {}, youTold = true, kept = null, follow = -1, near = 0, rise = 0, anchor = { x: 0, z: 0 }, time = 0, left = 0, night = 0, visible = false, ready = false, gone = false, dirty = true, W = 0, H = 0, ratio = 1, slow = 0, tint = 1, from8 = null, to8 = null, oldWords = [], lastPick = 11, starting = false, notice = '';
+  let hall = null, town = null, crowd = null, scene = null, charts = {}, spot = null, q = null, asked = 0, told = false, you = {}, youTold = true, kept = null, follow = -1, near = 0, rise = 0, anchor = { x: 0, z: 0 }, time = 0, left = 0, night = 0, visible = false, ready = false, gone = false, dirty = true, W = 0, H = 0, ratio = 1, slow = 0, tint = 1, from8 = null, to8 = null, oldWords = [], lastPick = 11, starting = false, asleep = false, notice = '';
 
   const $ = (tag, cls, parent, text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.append(e); return e; }, button = (cls, parent, text, fn) => { const b = $('button', cls, parent, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
-  el.innerHTML = ''; const canvas = $('canvas', '', el); canvas.setAttribute('aria-hidden', 'true');
+  el.innerHTML = ''; let canvas = $('canvas', '', el); canvas.setAttribute('aria-hidden', 'true');
   const ui = {}; ui.head = $('div', 'hc-head', el); ui.h1 = $('h1', '', ui.head); $('p', '', ui.head, COPY.sub); ui.cta = button('hc-cta', el, COPY.cta, () => { notice = COPY.ctaSaid; words(); setTimeout(() => { notice = ''; words(); }, 5000); });
   ui.tag = $('div', 'hc-tag', el); ui.tag.hidden = true; ui.mat = $('div', 'hc-mat', el); ui.say = $('div', 'hc-say', ui.mat); ui.title = $('h2', '', ui.say); ui.note = $('p', '', ui.say); ui.say.setAttribute('aria-live', 'polite'); ui.you = $('div', 'hc-you', ui.mat); ui.you.setAttribute('role', 'group'); ui.you.setAttribute('aria-label', COPY.you);
   ui.row = $('div', 'hc-row', ui.mat); ui.ask = {}; for (const k of QS) ui.ask[k] = button('ask', ui.row, COPY.questions[k], () => ask(k)); $('span', 'gap', ui.row); ui.follow = button('quiet', ui.row, COPY.follow, () => { lastPick = (lastPick * 1597 + 51) % hall.N; go(lastPick); }); ui.up = button('quiet', ui.row, COPY.up, () => go(-1)); ui.foot = $('div', 'hc-foot', ui.mat); ui.key = $('div', 'hc-key', ui.foot); ui.keep = button('quiet', ui.foot, COPY.keep, () => keep(q)); ui.own = button('quiet', ui.foot, COPY.back, () => keep(null)); ui.small = $('p', '', ui.foot);
 
   /* ---------- setting up ---------- */
 
-  function pickHall() { const h = W < 900 || W / Math.max(1, H) < 1 ? HALLS.tall : HALLS.wide; if (h === hall) return; hall = h; town = makeTown(h.N); charts = {}; you = {}; q = null; follow = -1; near = 0; kept = null; ui.h1.textContent = COPY.heading(h.N); ui.small.textContent = COPY.small(h.N); if (scene) { scene.dispose(); scene = null; ready = false; starting = false; } }
+  function pickHall() { const h = W < 900 || W / Math.max(1, H) < 1 ? HALLS.tall : HALLS.wide; if (h === hall) return; hall = h; town = makeTown(h.N); charts = {}; you = {}; q = null; follow = -1; near = 0; kept = null; ui.h1.textContent = COPY.heading(h.N); ui.small.textContent = COPY.small(h.N); asleep = false; if (scene) { scene.dispose(); scene = null; ready = false; starting = false; } }
   const theChart = (k) => (charts[k] ||= chart(hall, town, k));
 
   async function start() {
     if (starting || gone) return; starting = true; const mine = hall; await Promise.all([document.fonts.load('900 100px Overpass', '5,0'), document.fonts.load('800 100px Overpass', 'aZ')]).catch(() => {}); if (gone || mine !== hall) return;
     try { if (options.noGL) throw 0; scene = makeScene(canvas, hall, hall.name === 'tall'); } catch { el.classList.add('still'); canvas.hidden = true; ready = false; words(); return; }
+    if (asleep) { asleep = false; for (const k of QS) { const c = theChart(k); scene.words4(k, c.labels, c.lines, COPY.questions[k]); scene.words[k].wipe.value = k === q ? 1.1 : 0; } oldWords = []; if (kept) { for (let i = 0; i < hall.N; i++) scene.put(scene.all.cj.array, i, PAL[kept][groupOf[kept](town, i)]); tint = 1; recolour = true; } fit(); scene.warm(); ready = true; dirty = true; words(); return; }
     crowd = new Crowd(hall, town); const shape = numberShape(hall, hall.N.toLocaleString('en-GB')); crowd.place(shape.pts, (i) => (crowd.rnd[i] - .5) * 1.5 + (crowd.rnd[(i * 3) % hall.N] > .9 ? 2.4 : 0));
     spot = findSpot(); for (const k of QS) { const c = theChart(k); scene.words4(k, c.labels, c.lines, COPY.questions[k]); } fit(); scene.warm(); rise = calm ? 1 : 0; time = 0; ready = true; if (calm) crowd.phase.fill(0); dirty = true; words();
   }
@@ -53,8 +54,10 @@ export function mount(el, options = {}) {
   function go(i) { follow = i; if (i >= 0 && near === 0) { anchor.x = crowd.x[i]; anchor.z = crowd.z[i]; } if (calm) near = i >= 0 ? 1 : 0; dirty = true; words(); }
 
   // Press on anyone: find the person whose body is closest to the finger.
-  let down = null; canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; }); canvas.addEventListener('pointerup', (e) => { if (!down || !ready || rise < 1 || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; const i = who(e, e.pointerType === 'touch' ? 26 : 16); if (i >= 0) go(i); });
-  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && ready && rise >= 1) canvas.style.cursor = who(e, 12) >= 0 ? 'pointer' : ''; });
+  let down = null; const listen = () => { canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; }); canvas.addEventListener('pointerup', (e) => { if (!down || !ready || rise < 1 || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; const i = who(e, e.pointerType === 'touch' ? 26 : 16); if (i >= 0) go(i); });
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && ready && rise >= 1) canvas.style.cursor = who(e, 12) >= 0 ? 'pointer' : ''; }); }; listen();
+  // Far away: give the graphics card its memory back, but remember the crowd and the question.
+  function sleep() { if (!scene || gone) return; scene.dispose(); scene = null; ready = false; starting = false; asleep = true; const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; listen(); }
   function who(e, reach) { const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = -1, d = reach; for (let i = 0; i <= hall.N; i++) { const p = onScreen(crowd.x[i], 1.05, crowd.z[i]); if (!p) continue; const q2 = Math.hypot(p[0] - mx, (p[1] - my) * .7); if (q2 < d) { d = q2; best = i; } } return best; }
   function onScreen(x, y, z) { const m = scene.cam.matrixWorldInverse.elements, p = scene.cam.projectionMatrix.elements, a = m[0] * x + m[4] * y + m[8] * z + m[12], b = m[1] * x + m[5] * y + m[9] * z + m[13], c = m[2] * x + m[6] * y + m[10] * z + m[14]; if (c > -.1) return null; return [((p[0] * a + p[8] * c) / -c * .5 + .5) * W, (.5 - (p[5] * b + p[9] * c) / -c * .5) * H]; }
 
@@ -121,7 +124,7 @@ export function mount(el, options = {}) {
   const ro = new ResizeObserver(() => { if (el.clientWidth !== W || el.clientHeight !== H) resize(); }); resize(); ro.observe(el);
   const began = start; start = async function () { const was = starting; await began(); if (!was && scene) resize(); };
   void YOU;
-  return { resize, frame, api: { ask, answer, keep, follow: go, describe,
+  return { resize, frame, api: { sleep, wake: () => start(), ask, answer, keep, follow: go, describe,
     state: () => ({ ready, q, told, kept, follow, rise, near, you: { ...you }, N: hall.N, hall: hall.name, busy: crowd?.busy, arrived: ready ? arrived() : 0, triangles: scene?.renderer.info.render.triangles, calls: scene?.renderer.info.render.calls }), get crowd() { return crowd; }, get town() { return town; }, chart: (k) => theChart(k), get scene() { return scene; },
     dispose() { gone = true; nearIO.disconnect(); io.disconnect(); ro.disconnect(); scene?.dispose(); el.innerHTML = ''; } } };
 }

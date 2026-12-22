@@ -2,7 +2,7 @@
 const n = (v) => v.toLocaleString('en-GB');
 export const COPY = {
   heading: (N) => `Ask ${n(N)} people.`, sub: 'Pick a question. They’ll walk to their answer.', cta: 'Run a survey',
-  ctaSaid: 'Headcount is made up, so there is no survey to run. Ask these people instead.',
+  ctaSaid: 'There is no company. There is a hall full of people, waiting for you to ask.',
   small: (N) => `Sample data. These ${n(N)} people are made up, and so is Headcount.`,
   questions: { bed: 'When did you go to bed?', work: 'How do you get to work?', home: 'How many live in your home?', door: 'Do you know your neighbour’s name?' },
   short: { bed: 'Bed', work: 'Work', home: 'Home', door: 'Neighbour' },
