@@ -7,55 +7,58 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<section class="clearing" data-clear="thu" aria-labelledby="cl-title">
-  <!-- --t start hour, --h length in hours. One hour is the same height everywhere. -->
-  <div class="day mon">
-    <h3>Mon 11</h3>
-    <ol>
-      <li class="tomato" style="--t:9;--h:.5">Stand-up</li>
-      <li class="blue" style="--t:9.5;--h:2">Roadmap review</li>
-      <li class="pink" style="--t:12;--h:1">Call with Ines</li>
-      <li class="green" style="--t:14;--h:2">Hiring loop</li>
-      <li class="marigold" style="--t:16;--h:1.5">Design crit</li>
-    </ol>
-  </div>
-  <div class="day tue">
-    <h3>Tue 12</h3>
-    <ol>
-      <li class="tomato" style="--t:9;--h:.5">Stand-up</li>
-      <li class="marigold" style="--t:9.5;--h:1">Invoice check</li>
-      <li class="black" style="--t:10.5;--h:2.5">Board prep</li>
-      <li class="blue" style="--t:14;--h:1">1:1 Tomás</li>
-      <li class="pink" style="--t:15;--h:1" data-from="thu">Press call</li>
-      <li class="green" style="--t:16;--h:2" data-from="thu">Workshop</li>
-    </ol>
-  </div>
-  <div class="day wed">
-    <h3>Wed 13</h3>
-    <ol>
-      <li class="tomato" style="--t:9;--h:.5">Stand-up</li>
-      <li class="green" style="--t:9.5;--h:3">Customer interviews</li>
-      <li class="marigold" style="--t:13;--h:1" data-from="thu">Lunch with Priya</li>
-      <li class="black" style="--t:14;--h:2">Sprint planning</li>
-    </ol>
-  </div>
-  <div class="day thu clear">
-    <h3>Thu 14</h3>
+<section class="clearing" aria-labelledby="cl-title">
+  <!-- The cleared day. The sentence lies under the meetings from the start. -->
+  <div class="room"><div class="words">
     <h2 id="cl-title"><span>Your</span> <span>week</span> <span>has a</span> <span>Thursday</span> <span>again.</span></h2>
-    <p>Clearing moved four meetings. <br>It cancelled none.</p>
-    <a class="button" href="#start">Clear my week</a>
-  </div>
-  <div class="day fri">
-    <h3>Fri 15</h3>
+    <p aria-live="polite">Clearing moved four meetings. <br>It cancelled none.</p>
+    <button class="button" type="button">Clear my week</button>
+  </div></div>
+
+  <!-- The busy week. data-t is the start hour, data-h the length in hours. main.js places and moves the meetings. -->
+  <div class="day"><h3><button type="button" data-day="Monday">Mon 11</button></h3>
     <ol>
-      <li class="tomato" style="--t:9;--h:.5">Stand-up</li>
-      <li class="pink" style="--t:9.5;--h:1">Demo</li>
-      <li class="green" style="--t:10.5;--h:1">1:1 Mara</li>
-      <li class="marigold" style="--t:12;--h:1" data-from="thu">Vendor call</li>
-      <li class="blue" style="--t:14;--h:3">Quarter close</li>
+      <li class="tomato" data-t="9" data-h=".5" data-kind="stand-up">Stand-up</li>
+      <li class="blue" data-t="9.5" data-h="2">Roadmap review</li>
+      <li class="pink" data-t="12" data-h="1">Call with Ines</li>
+      <li class="green" data-t="14" data-h="2">Hiring loop</li>
+      <li class="marigold" data-t="16" data-h="1.5">Design crit</li>
+    </ol>
+  </div>
+  <div class="day"><h3><button type="button" data-day="Tuesday">Tue 12</button></h3>
+    <ol>
+      <li class="tomato" data-t="9" data-h=".5" data-kind="stand-up">Stand-up</li>
+      <li class="marigold" data-t="9.5" data-h="1">Invoice check</li>
+      <li class="black" data-t="10.5" data-h="2.5">Board prep</li>
+      <li class="blue" data-t="14" data-h="1">1:1 Tomás</li>
+    </ol>
+  </div>
+  <div class="day"><h3><button type="button" data-day="Wednesday">Wed 13</button></h3>
+    <ol>
+      <li class="tomato" data-t="9" data-h=".5" data-kind="stand-up">Stand-up</li>
+      <li class="green" data-t="9.5" data-h="3">Customer interviews</li>
+      <li class="black" data-t="14" data-h="2">Sprint planning</li>
+    </ol>
+  </div>
+  <div class="day"><h3><button type="button" data-day="Thursday">Thu 14</button></h3>
+    <ol>
+      <li class="marigold" data-t="12" data-h="1" data-first="Fri 12">Vendor call</li>
+      <li class="pink" data-t="13" data-h="1" data-kind="lunch" data-first="Wed 13">Lunch with Priya</li>
+      <li class="green" data-t="14" data-h="2" data-first="Tue 16">Workshop</li>
+      <li class="pink" data-t="16" data-h="1" data-first="Tue 15">Press call</li>
+    </ol>
+  </div>
+  <div class="day"><h3><button type="button" data-day="Friday">Fri 15</button></h3>
+    <ol>
+      <li class="tomato" data-t="9" data-h=".5" data-kind="stand-up">Stand-up</li>
+      <li class="pink" data-t="9.5" data-h="1">Demo</li>
+      <li class="green" data-t="10.5" data-h="1">1:1 Mara</li>
+      <li class="blue" data-t="14" data-h="3">Quarter close</li>
     </ol>
   </div>
 </section>
+<script src="../clock.js"></script>
+<script src="plan.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
