@@ -26,6 +26,7 @@ h1{
 }
 h1 span{display:block;white-space:nowrap}
 h1 i{font-style:normal;margin-left:.028em}
+h1 b{font-weight:inherit;margin-left:.015em}    /* pairs that would touch */
 /* optical left edge */
 h1 span:nth-child(1){margin-left:calc(-1*var(--u))}
 h1 span:nth-child(2){margin-left:calc(-2*var(--u))}

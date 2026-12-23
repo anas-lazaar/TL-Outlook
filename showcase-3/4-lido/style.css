@@ -41,6 +41,7 @@ fieldset{position:absolute;left:calc(48*var(--u));bottom:calc(48*var(--u));heigh
 legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 label{display:flex;align-items:center;gap:calc(10*var(--u));cursor:pointer;white-space:nowrap}
 input{position:absolute;opacity:0;width:1px;height:1px}
+label{padding-top:calc(2*var(--u))}label svg{margin-top:calc(-2*var(--u))}   /* puts the words on the buttons' baseline */
 label svg,.button svg{width:calc(64*var(--u));height:calc(25*var(--u));overflow:visible}
 .b{fill:none;stroke-width:44}
 label:nth-of-type(1) svg{fill:#d98118;stroke:#d98118}

@@ -85,7 +85,10 @@ header a{padding:calc(8*var(--u)) 0;margin:calc(-8*var(--u)) 0}
   h1{font-size:calc(186*var(--u));left:calc(120*var(--u));top:calc(664*var(--u));width:calc(640*var(--u));height:1em;transform-origin:0 0;transform:rotate(-90deg);opacity:calc(1 - var(--open)*2.2)}
   h1 span{top:0;background:var(--word);-webkit-background-clip:text;background-clip:text}
   h1 span:first-child{background:linear-gradient(90deg,var(--haze) 20%,var(--word) 75%);-webkit-background-clip:text;background-clip:text}
-  .shade{background:linear-gradient(transparent 24.5%,rgb(13 12 11/.88) 29%,#0d0c0b 38%)}
+  .shade{
+    --high:color-mix(in oklab,#33203a calc(var(--dusk)*100%),#0a3f88);   /* the sky is darker higher up; the menu needs that */
+    background:linear-gradient(color-mix(in srgb,var(--high) 72%,transparent) 5.5%,transparent 17%),linear-gradient(transparent 24.5%,rgb(13 12 11/.88) 29%,#0d0c0b 38%);
+  }
   header{left:calc(20*var(--u));right:calc(20*var(--u));top:calc(18*var(--u))}
   nav{gap:calc(16*var(--u));font-size:calc(17*var(--u))}
   .caption{left:calc(20*var(--u));right:calc(20*var(--u));bottom:calc(84*var(--u))}
