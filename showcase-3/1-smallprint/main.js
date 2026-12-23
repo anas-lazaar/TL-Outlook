@@ -151,8 +151,9 @@
 
   /* ---- use ---- */
   marks.forEach((m, i) => {
-    m.addEventListener('click', e => { e.stopPropagation(); if (matchMedia('(hover:none)').matches && i === at) choose((at + 1) % marks.length); else choose(i, true); });
-    m.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(i, true); } });
+    const go = focus => i === at ? choose((at + 1) % marks.length, focus) : choose(i, focus);   /* the yellow sentence itself leads to the next one */
+    m.addEventListener('click', e => { e.stopPropagation(); if (getSelection().isCollapsed) go(!matchMedia('(hover:none)').matches); });
+    m.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(true); } });
   });
   paper.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') resting = true; });
   paper.addEventListener('pointerleave', () => { resting = paper.contains(document.activeElement); });
