@@ -1,6 +1,6 @@
 @font-face{font-family:"Funnel Display";src:url(fonts/funnel-display-latin-wght-normal.woff2) format("woff2");font-weight:300 800;font-display:block}
 
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{container-type:inline-size;background:#dfe5ea}
 
 /* One hour is the same height everywhere: 101 units. main.js places the columns, the names and the meetings. */

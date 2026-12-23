@@ -1,14 +1,14 @@
 @font-face{font-family:"Special Gothic Expanded One";src:url(fonts/special-gothic-expanded-one-latin-400-normal.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:block}
 
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{container-type:inline-size;background:#fff6e8}
 
 .lido{
   --u:calc(100cqw/1600);
   --amber:#ffc478;--green:#a4c98c;--grey:#9a9fa6;--rose:#ffabb4;
-  --glass:var(--amber);
-  position:relative;overflow:hidden;isolation:isolate;
+  --glass:var(--amber);--was:var(--amber);--off:0;
+  position:relative;overflow:clip;isolation:isolate;
   width:100%;height:calc(1000*var(--u));
   background:#fff6e8;color:#1a1208;
   font:600 calc(20*var(--u))/calc(26*var(--u)) "Schibsted Grotesk",sans-serif;letter-spacing:-.005em;
@@ -16,16 +16,21 @@ body{container-type:inline-size;background:#fff6e8}
 }
 .lido a{color:inherit;text-decoration:none}
 
-.glare{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Both pictures are 12 units larger than the section on each side, and always move together. */
+.glare,.view{position:absolute;left:calc(-12*var(--u));top:calc(-7.5*var(--u));width:calc(1624*var(--u));height:calc(1015*var(--u));object-fit:cover;transform:translate(var(--x,0px),var(--y,0px))}
+.blind{position:absolute;inset:0;background:#fffbf3;opacity:var(--off)}
 
-.glasses{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible}
-.view{filter:brightness(1.08) saturate(1.2)}
-.tint{fill:var(--glass);mix-blend-mode:multiply}
-.depth{mix-blend-mode:multiply}
+.through{position:absolute;inset:0;z-index:2;pointer-events:none;isolation:isolate}
+.view{max-width:none;filter:brightness(1.08) saturate(1.2)}
+.tint,.depth{position:absolute;inset:0;mix-blend-mode:multiply}
+.old{background:var(--was)}
+.new{background:var(--glass)}
+.depth{background:linear-gradient(#cfcfcf 27%,#fff 58%)}
+.glasses{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none}
 .edge{fill:none;stroke-width:9}
 .frame{fill:#1a1208}
 
-header,h1,fieldset,.button{z-index:3}
+fieldset,.lift,.button{z-index:3}
 header{position:absolute;left:calc(48*var(--u));right:calc(48*var(--u));top:calc(44*var(--u));display:flex;justify-content:space-between}
 nav{display:flex;gap:calc(32*var(--u))}
 h1{position:absolute;left:0;top:calc(102*var(--u));font:400 calc(135*var(--u))/1 "Special Gothic Expanded One",sans-serif;white-space:nowrap;word-spacing:-.05em}
@@ -49,19 +54,32 @@ input:checked+svg .b{stroke:#1a1208}
   position:absolute;right:calc(48*var(--u));bottom:calc(48*var(--u));height:calc(60*var(--u));padding:0 calc(26*var(--u)) 0 calc(22*var(--u));
   display:flex;align-items:center;gap:calc(12*var(--u));font:inherit;letter-spacing:inherit;color:#fff;background:#1a1208;border:0;cursor:pointer;
 }
-.button svg{fill:var(--glass);stroke:var(--glass)}
+.button svg{fill:url(#fill);stroke:var(--glass)}
+.button stop{stop-color:var(--glass)}
+.button stop+stop{stop-color:var(--was)}
+.lift{
+  position:absolute;right:calc(364*var(--u));bottom:calc(48*var(--u));height:calc(60*var(--u));
+  font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;cursor:pointer;
+  text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.24em;
+}
+@media (hover:hover){nav a:hover,label:not(:has(:checked)):hover{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.24em}.lift:hover{text-decoration-thickness:.16em}.button:hover{background:#43361f}}
+.lido :focus-visible{outline:calc(3*var(--u)) solid #1a1208;outline-offset:calc(5*var(--u))}
+.lido input:focus-visible{outline:0}
+label:has(:focus-visible){outline:calc(3*var(--u)) solid #1a1208;outline-offset:calc(6*var(--u))}
 .button svg use{stroke:none}
 
 /* Phone: one lens and the bridge, cut by the right edge. */
 @media (max-width:700px){
   .lido{--u:calc(100cqw/390);height:calc(844*var(--u));font-size:calc(17*var(--u));line-height:calc(22*var(--u))}
+  .glare,.view{left:0;top:0;width:100%;height:100%}
   .glasses{inset:auto;left:calc(-4*var(--u));top:calc(176*var(--u));width:calc(800*var(--u));height:calc(500*var(--u))}
   header{left:calc(20*var(--u));right:calc(20*var(--u));top:calc(17*var(--u))}
   nav{gap:calc(16*var(--u))}
   h1{top:calc(56*var(--u));line-height:.96;letter-spacing:-.03em!important}
   h1 span{display:block}
-  fieldset{left:calc(20*var(--u));right:calc(20*var(--u));bottom:calc(100*var(--u));height:auto;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:calc(20*var(--u)) 0}
-  label{gap:calc(9*var(--u))}
+  fieldset{left:calc(20*var(--u));right:calc(20*var(--u));bottom:calc(90*var(--u));height:auto;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:0}
+  .lift{right:auto;left:calc(20*var(--u));bottom:calc(186*var(--u));height:calc(44*var(--u))}
+  label{gap:calc(9*var(--u));height:calc(42*var(--u))}
   label svg{width:calc(42*var(--u));height:calc(17*var(--u))}
   .button{left:calc(20*var(--u));right:calc(20*var(--u));bottom:calc(20*var(--u));height:calc(56*var(--u));justify-content:center}
 }
