@@ -40,7 +40,7 @@ h1 span:nth-child(4){margin-left:calc(-1*var(--u))}
 .act p{font-weight:400;color:#5c5c5a}
 .button{
   display:block;height:calc(72*var(--u));padding:0 calc(28*var(--u));
-  font:inherit;line-height:calc(70*var(--u));color:#fff;background:var(--ink);text-decoration:none;white-space:nowrap;
+  font:inherit;line-height:calc(74*var(--u));color:#fff;background:var(--ink);text-decoration:none;white-space:nowrap;
 }
 
 .paper{position:absolute;left:calc(660*var(--u));top:0;right:0;height:100%;outline:0}

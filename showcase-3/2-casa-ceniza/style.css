@@ -1,55 +1,105 @@
 @font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:block}
 
 *{box-sizing:border-box;margin:0;padding:0}
-body{container-type:inline-size;background:#2a5fb0}
+[hidden]{display:none!important}
+body{container-type:inline-size;background:#0d0c0b}
 
+/* main.js moves four numbers, and everything follows them:
+   --dusk 0 is day, 1 is dusk · --lit the window · --open the dates · --lag how far the page has scrolled */
 .casa{
   --u:calc(100cqw/1600);
-  --dusk:0;                          /* 0 is day, 1 is dusk */
-  --word:#fff;--haze:#e4edf9;        /* the letters, and the haze at their feet */
-  position:relative;overflow:hidden;isolation:isolate;
+  --dusk:0;--lit:0;--open:0;--lag:0;
+  --tilt:68;                         /* the view tips down to the lava when the dates open */
+  --sink:30;                         /* the word sets behind the house */
+  --word:color-mix(in oklab,#fcdcc2 calc(var(--dusk)*100%),#fff);
+  --haze:color-mix(in oklab,#f8c49e calc(var(--dusk)*100%),#e4edf9);
+  position:relative;overflow:clip;isolation:isolate;
   width:100%;height:calc(1000*var(--u));
-  color:#fff;
+  color:#fff;background:#0d0c0b;
   font:500 calc(27*var(--u))/calc(34*var(--u)) "Familjen Grotesk",sans-serif;letter-spacing:-.012em;
   -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;
 }
 .casa a{color:inherit;text-decoration:none}
 
-.sky,.land{position:absolute;left:0;width:100%;display:block}
-.sky{top:0;height:100%;object-fit:cover}
+.view{position:absolute;inset:0;transform:translateY(calc(var(--open)*var(--tilt)*-1*var(--u)))}
+.sky,.land,.window{position:absolute;left:0;width:100%;display:block}
+.sky{top:0;height:calc(1068*var(--u))}
 .land{top:calc(439.5*var(--u));height:calc(298.5*var(--u))}
+.night{opacity:var(--dusk)}
+.window{left:calc(1324*var(--u));top:calc(683.333*var(--u));width:calc(30.667*var(--u));height:calc(32.333*var(--u));opacity:var(--lit)}
 
 h1{
   position:absolute;left:0;top:0;width:100%;height:100%;
   font-size:calc(474*var(--u));line-height:1;font-weight:500;white-space:nowrap;
+  translate:0 calc((var(--dusk)*var(--sink) + var(--lag)*40)*var(--u));
 }
 h1 span{
   position:absolute;letter-spacing:0;padding:0 .08em .25em 0;
   background:linear-gradient(var(--word) 58%,var(--haze) 74%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  top:calc(178*var(--u));
+  top:calc(198*var(--u));
 }
-.night{opacity:var(--dusk)}
-.casa.is-dusk{--dusk:1;--word:#fcdcc2;--haze:#f8c49e}
+.shade{position:absolute;inset:0;pointer-events:none;opacity:var(--open);background:linear-gradient(transparent 66.5%,rgb(13 12 11/.72) 72%,rgb(13 12 11/.86) 88%,#0d0c0b 97%)}
 
 header{position:absolute;left:calc(48*var(--u));right:calc(48*var(--u));top:calc(40*var(--u));display:flex;justify-content:space-between;align-items:baseline}
 nav{display:flex;gap:calc(32*var(--u));font-size:calc(19*var(--u))}
-.caption{position:absolute;left:calc(48*var(--u));bottom:calc(43*var(--u));text-shadow:none}
-.button{
-  position:absolute;right:calc(48*var(--u));bottom:calc(48*var(--u));
-  height:calc(60*var(--u));padding:0 calc(26*var(--u));
-  font-size:calc(19*var(--u));line-height:calc(59*var(--u));letter-spacing:0;
-  color:#14161a!important;background:#fff;
-}
+header a{padding:calc(8*var(--u)) 0;margin:calc(-8*var(--u)) 0}
+.caption,.say{position:absolute;left:calc(48*var(--u));bottom:calc(43*var(--u))}
 
-/* Phone: the word turns and climbs the sky behind the house. */
+.act{position:absolute;right:calc(48*var(--u));bottom:calc(48*var(--u));display:flex;gap:calc(8*var(--u))}
+.button{
+  display:flex;align-items:center;justify-content:center;height:calc(60*var(--u));padding:0 calc(26*var(--u)) .1em;border:0;border-radius:0;
+  font:inherit;font-size:calc(19*var(--u));line-height:1;letter-spacing:0;white-space:nowrap;
+  color:#14161a!important;background:#fff;cursor:pointer;
+}
+.button.quiet{color:#fff!important;background:none}
+@media (hover:hover){nav a:hover,.brand:hover,.quiet:hover{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.28em}.button:not(.quiet):hover{background:#dfe6ee}}
+.casa :focus-visible{outline:calc(3*var(--u)) solid #fff;outline-offset:calc(4*var(--u))}
+
+/* The dates: one month, one line, from margin to margin. */
+.dates{opacity:var(--open)}
+.week{display:none}
+.month{position:absolute;left:calc(48*var(--u));right:calc(48*var(--u));top:calc(708*var(--u));display:flex}
+.month+.month{top:calc(788*var(--u))}
+.month h2{flex:none;width:calc(143*var(--u));font:inherit;font-size:calc(19*var(--u));line-height:calc(30*var(--u));letter-spacing:0;padding-top:calc(33*var(--u))}
+.month ol{flex:1;display:grid;grid-template-columns:repeat(31,1fr);list-style:none}
+.night-of{
+  position:relative;display:block;width:100%;height:calc(66*var(--u));padding:calc(3*var(--u)) 0 0;border:0;
+  font:inherit;line-height:calc(30*var(--u));letter-spacing:-.02em;text-align:center;color:#fff;background:none;cursor:pointer;
+}
+.night-of small{display:block;font-size:calc(19*var(--u));line-height:calc(27*var(--u));letter-spacing:0;color:#b4b1ad}
+.night-of.full{color:#8d8a86;cursor:default}
+.night-of.full::after{content:"";position:absolute;left:18%;right:18%;top:calc(45*var(--u));height:max(1px,calc(2*var(--u)));background:currentColor}
+.night-of.maybe{background:rgb(255 255 255/.18)}
+.night-of.stay,.night-of.stay small{color:#14161a;background:#fff}
+.night-of.stay.full::after{display:none}
+@media (hover:hover){.night-of:not(.full,.stay):hover{background:rgb(255 255 255/.18)}}
+.casa .night-of:focus-visible{outline-offset:calc(-3*var(--u));z-index:1}
+.casa .night-of.stay:focus-visible{outline-color:#14161a}
+
+/* Phone: the word turns and climbs the sky behind the house. The dates are two small month grids. */
 @media (max-width:700px){
-  .casa{--u:calc(100cqw/390);height:calc(844*var(--u));font-size:calc(20*var(--u));line-height:calc(25*var(--u))}
+  .casa{--u:calc(100cqw/390);--tilt:492;--sink:7;height:calc(844*var(--u));font-size:calc(20*var(--u));line-height:calc(25*var(--u))}
+  .sky{height:calc(844*var(--u))}
   .land{top:calc(520*var(--u));height:calc(180*var(--u))}
-  h1{font-size:calc(186*var(--u));left:calc(120*var(--u));top:calc(655*var(--u));width:calc(640*var(--u));height:1em;transform-origin:0 0;transform:rotate(-90deg)}
+  .window{left:calc(315*var(--u));top:calc(667.333*var(--u));width:calc(15.333*var(--u));height:calc(16.167*var(--u))}
+  h1{font-size:calc(186*var(--u));left:calc(120*var(--u));top:calc(664*var(--u));width:calc(640*var(--u));height:1em;transform-origin:0 0;transform:rotate(-90deg);opacity:calc(1 - var(--open)*2.2)}
   h1 span{top:0;background:var(--word);-webkit-background-clip:text;background-clip:text}
-  h1.flat{transform:none;left:0;top:calc(430*var(--u));width:100%;font-size:calc(110*var(--u))}
+  h1 span:first-child{background:linear-gradient(90deg,var(--haze) 20%,var(--word) 75%);-webkit-background-clip:text;background-clip:text}
+  .shade{background:linear-gradient(transparent 24.5%,rgb(13 12 11/.88) 29%,#0d0c0b 38%)}
   header{left:calc(20*var(--u));right:calc(20*var(--u));top:calc(18*var(--u))}
   nav{gap:calc(16*var(--u));font-size:calc(17*var(--u))}
   .caption{left:calc(20*var(--u));right:calc(20*var(--u));bottom:calc(84*var(--u))}
-  .button{left:calc(20*var(--u));right:calc(20*var(--u));bottom:calc(18*var(--u));height:calc(52*var(--u));line-height:calc(51*var(--u));text-align:center;font-size:calc(18*var(--u))}
+  .act{left:calc(20*var(--u));right:calc(20*var(--u));bottom:calc(18*var(--u))}
+  .button{flex:1;height:calc(52*var(--u));font-size:calc(18*var(--u));padding:0 calc(10*var(--u)) .1em}
+  .week{position:absolute;left:calc(20*var(--u));right:calc(20*var(--u));top:calc(226*var(--u));display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:#b4b1ad;font-size:calc(17*var(--u));line-height:calc(24*var(--u))}
+  .week b{font-weight:500}
+  .months{position:absolute;left:calc(20*var(--u));right:calc(20*var(--u));top:calc(250*var(--u))}
+  .month,.month+.month{position:static;display:block}
+  .month h2{width:auto;font-size:calc(20*var(--u));line-height:calc(26*var(--u));padding:calc(6*var(--u)) 0 calc(2*var(--u))}
+  .month ol{grid-template-columns:repeat(7,1fr)}
+  .month li:first-child{grid-column-start:var(--first)}
+  .night-of{height:calc(var(--row)*var(--u));padding:0;line-height:calc(var(--row)*var(--u))}
+  .night-of small{display:none}
+  .night-of.full::after{left:28%;right:28%;top:50%}
+  .say{left:calc(20*var(--u));right:calc(20*var(--u));bottom:calc(80*var(--u))}
 }

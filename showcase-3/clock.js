@@ -32,10 +32,11 @@
 
   /* A scene is a set of moves that can be stopped together. */
   function scene() {
-    const mine = new Set();
-    const add = job => { jobs.add(job); mine.add(job); wake(); };
-    const drop = job => { jobs.delete(job); mine.delete(job); };
-    return {
+    const mine = new Map();
+    const add = job => { const held = dt => { if (!me.paused) job(dt); }; mine.set(job, held); jobs.add(held); wake(); };
+    const drop = job => { jobs.delete(mine.get(job)); mine.delete(job); };
+    const me = {
+      paused: false,
       /* calls draw(0…1), eased, for ms milliseconds */
       run(ms, draw, ease = clock.ease) {
         return new Promise(done => {
@@ -50,9 +51,10 @@
       },
       /* calls draw(dt) on every frame until draw returns false */
       each(draw) { const job = dt => { if (draw(dt) === false) drop(job); }; add(job); return () => drop(job); },
-      stop() { [...mine].forEach(drop); },
+      stop() { [...mine.keys()].forEach(drop); },
       get busy() { return mine.size > 0; }
     };
+    return me;
   }
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)');

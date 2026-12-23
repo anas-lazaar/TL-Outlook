@@ -8,11 +8,15 @@
 </head>
 <body>
 <section class="casa" aria-labelledby="cc-word">
-  <picture><source media="(max-width:700px)" srcset="img/casa-day-phone.webp"><img class="sky" src="img/casa-day.webp" alt="A low white house on black lava, with a volcano behind it, under a clear blue sky."></picture>
-  <picture><source media="(max-width:700px)" srcset="img/casa-dusk-phone.webp"><img class="sky night" src="img/casa-dusk.webp" alt=""></picture>
-  <h1 id="cc-word"><span>N</span><span>o</span><span>b</span><span>o</span><span>d</span><span>y</span></h1>
-  <picture><source media="(max-width:700px)" srcset="img/casa-day-phone-land.webp"><img class="land" src="img/casa-day-land.webp" alt=""></picture>
-  <picture><source media="(max-width:700px)" srcset="img/casa-dusk-phone-land.webp"><img class="land night" src="img/casa-dusk-land.webp" alt=""></picture>
+  <div class="view">
+    <picture><source media="(max-width:700px)" srcset="img/casa-day-phone.webp"><img class="sky" src="img/casa-day.webp" alt="A low white house on black lava, with a volcano behind it, under a clear sky."></picture>
+    <picture><source media="(max-width:700px)" srcset="img/casa-dusk-phone.webp"><img class="sky night" src="img/casa-dusk.webp" alt=""></picture>
+    <h1 id="cc-word" aria-label="Nobody"><span>N</span><span>o</span><span>b</span><span>o</span><span>d</span><span>y</span></h1>
+    <picture><source media="(max-width:700px)" srcset="img/casa-day-phone-land.webp"><img class="land" src="img/casa-day-land.webp" alt=""></picture>
+    <picture><source media="(max-width:700px)" srcset="img/casa-dusk-phone-land.webp"><img class="land night" src="img/casa-dusk-land.webp" alt=""></picture>
+    <img class="window" src="img/window.webp" alt="">
+  </div>
+  <i class="shade" aria-hidden="true"></i>
 
   <header>
     <a class="brand" href="#">Casa Ceniza</a>
@@ -24,8 +28,19 @@
   </header>
 
   <p class="caption"><span class="by-day">Five rooms on Lanzarote. <br>The nearest neighbour is a volcano.</span><span class="by-night" hidden>Except you.</span></p>
-  <a class="button" href="#dates">Check dates</a>
+
+  <!-- main.js writes the next two months here -->
+  <div class="dates" id="dates" role="group" aria-label="Dates" hidden>
+    <p class="week" aria-hidden="true"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b></p>
+    <div class="months"></div>
+    <p class="say" aria-live="polite"></p>
+  </div>
+  <div class="act">
+    <button class="button" type="button" aria-expanded="false" aria-controls="dates">Check dates</button>
+    <button class="button book" type="button" hidden>Book</button>
+  </div>
 </section>
+<script src="../clock.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
