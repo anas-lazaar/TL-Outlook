@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sieve</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="sieve" aria-labelledby="sv-title">
+  <div class="band keep">
+    <h2 id="sv-title">Get paid with <br>the tax already <br>taken out.</h2>
+    <a class="button" href="#open">Open an account</a>
+    <p class="num" data-num="keep">€2,920</p>
+    <p class="label">Yours to spend, from a €4,000 invoice</p>
+  </div>
+  <div class="band tax">
+    <p class="num" data-num="tax">€1,080</p>
+    <p class="label">Set aside for tax, due 31&nbsp;January</p>
+    <div class="set">
+      <label for="rate">Your tax rate: <output for="rate">27%</output></label>
+      <input id="rate" type="range" min="15" max="50" step="1" value="27">
+      <small>You choose the rate. <br>This is not tax advice.</small>
+    </div>
+  </div>
+</section>
+<script src="main.js"></script>
+</body>
+</html>

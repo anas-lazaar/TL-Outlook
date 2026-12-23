@@ -1,0 +1,66 @@
+@font-face{font-family:"Anybody";src:url(fonts/anybody-latin-standard-normal.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:block}
+@font-face{font-family:"Rethink Sans";src:url(fonts/rethink-sans-latin-wght-normal.woff2) format("woff2");font-weight:400 800;font-display:block}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{container-type:inline-size;background:#00c26e}
+
+.sieve{
+  --u:calc(100cqw/1600);
+  --rate:.27;
+  position:relative;overflow:hidden;
+  width:100%;height:calc(1000*var(--u));
+  font:600 calc(22*var(--u))/calc(28*var(--u)) "Rethink Sans",sans-serif;letter-spacing:-.008em;
+  font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;
+}
+.band{position:absolute;left:0;width:100%}
+.keep{top:0;height:calc((1 - var(--rate))*100%);background:#00c26e;color:#04130c}
+.tax{bottom:0;height:calc(var(--rate)*100%);background:#0b1f17;color:#c9f7df}
+
+h2{position:absolute;left:calc(45*var(--u));top:calc(46*var(--u));font-weight:700;font-size:calc(54*var(--u));line-height:calc(60*var(--u));letter-spacing:-.04em;white-space:nowrap}
+h2 br{display:none}
+.button{
+  position:absolute;right:calc(48*var(--u));top:calc(48*var(--u));height:calc(60*var(--u));padding:0 calc(26*var(--u));
+  line-height:calc(59*var(--u));color:#fff;background:#04130c;text-decoration:none;
+}
+
+/* Digits are placed by hand in main.js: size from the band, width axis from the line. */
+.num{position:absolute;left:0;top:0;width:100%;height:100%;font-family:"Anybody";font-weight:800;line-height:1;letter-spacing:0;white-space:nowrap;pointer-events:none}
+.num span{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.num .said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.label{position:absolute;left:calc(48*var(--u));bottom:calc(26*var(--u))}
+.set{position:absolute;left:calc(1180*var(--u));right:calc(48*var(--u));top:calc(31*var(--u));bottom:calc(26*var(--u))}
+.set label{display:block}
+output{font-variant-numeric:lining-nums tabular-nums}
+.set small{position:absolute;left:0;bottom:0;font:inherit}
+
+input{
+  --at:calc((27 - 15)/35);
+  position:absolute;left:0;top:calc(62*var(--u));width:100%;height:calc(44*var(--u));
+  appearance:none;background:none;cursor:pointer;
+}
+input::-webkit-slider-runnable-track{
+  height:calc(4*var(--u));
+  background:linear-gradient(#c9f7df,#c9f7df) 0 0/calc(var(--at)*100%) 100% no-repeat,#3f5f51;
+}
+input::-webkit-slider-thumb{appearance:none;width:calc(34*var(--u));height:calc(34*var(--u));margin-top:calc(-15*var(--u));border:0;border-radius:50%;background:#c9f7df}
+input::-moz-range-track{height:calc(4*var(--u));background:#3f5f51}
+input::-moz-range-progress{height:calc(4*var(--u));background:#c9f7df}
+input::-moz-range-thumb{width:calc(34*var(--u));height:calc(34*var(--u));border:0;border-radius:50%;background:#c9f7df}
+
+/* Phone: the same two bands. The slider moves under the tax number. */
+@media (max-width:700px){
+  .sieve{--u:calc(100cqw/390);height:calc(844*var(--u));font-size:calc(18*var(--u));line-height:calc(23*var(--u))}
+  h2{left:calc(17*var(--u));top:calc(17*var(--u));font-size:calc(58*var(--u));line-height:calc(56*var(--u))}
+  h2 br{display:inline}
+  .button{left:calc(20*var(--u));right:auto;top:calc(207*var(--u));height:calc(52*var(--u));line-height:calc(51*var(--u));padding:0 calc(20*var(--u))}
+  .label{left:calc(20*var(--u));bottom:calc(18*var(--u))}
+  .tax .label{bottom:auto;top:calc(80*var(--u))}
+  .set{left:calc(20*var(--u));right:calc(20*var(--u));top:calc(107*var(--u));bottom:calc(18*var(--u))}
+  .set label{position:absolute;left:0;top:calc(47*var(--u))}
+  .set small{font-size:calc(17*var(--u));white-space:nowrap;letter-spacing:-.01em}
+  .set small br{display:none}
+  input{top:0}
+  input::-webkit-slider-thumb{width:calc(44*var(--u));height:calc(44*var(--u));margin-top:calc(-20*var(--u))}
+  input::-moz-range-thumb{width:calc(44*var(--u));height:calc(44*var(--u))}
+}

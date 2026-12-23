@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clearing</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="clearing" data-clear="thu" aria-labelledby="cl-title">
+  <!-- --t start hour, --h length in hours. One hour is the same height everywhere. -->
+  <div class="day mon">
+    <h3>Mon 11</h3>
+    <ol>
+      <li class="tomato" style="--t:9;--h:.5">Stand-up</li>
+      <li class="blue" style="--t:9.5;--h:2">Roadmap review</li>
+      <li class="pink" style="--t:12;--h:1">Call with Ines</li>
+      <li class="green" style="--t:14;--h:2">Hiring loop</li>
+      <li class="marigold" style="--t:16;--h:1.5">Design crit</li>
+    </ol>
+  </div>
+  <div class="day tue">
+    <h3>Tue 12</h3>
+    <ol>
+      <li class="tomato" style="--t:9;--h:.5">Stand-up</li>
+      <li class="marigold" style="--t:9.5;--h:1">Invoice check</li>
+      <li class="black" style="--t:10.5;--h:2.5">Board prep</li>
+      <li class="blue" style="--t:14;--h:1">1:1 Tomás</li>
+      <li class="pink" style="--t:15;--h:1" data-from="thu">Press call</li>
+      <li class="green" style="--t:16;--h:2" data-from="thu">Workshop</li>
+    </ol>
+  </div>
+  <div class="day wed">
+    <h3>Wed 13</h3>
+    <ol>
+      <li class="tomato" style="--t:9;--h:.5">Stand-up</li>
+      <li class="green" style="--t:9.5;--h:3">Customer interviews</li>
+      <li class="marigold" style="--t:13;--h:1" data-from="thu">Lunch with Priya</li>
+      <li class="black" style="--t:14;--h:2">Sprint planning</li>
+    </ol>
+  </div>
+  <div class="day thu clear">
+    <h3>Thu 14</h3>
+    <h2 id="cl-title"><span>Your</span> <span>week</span> <span>has a</span> <span>Thursday</span> <span>again.</span></h2>
+    <p>Clearing moved four meetings. <br>It cancelled none.</p>
+    <a class="button" href="#start">Clear my week</a>
+  </div>
+  <div class="day fri">
+    <h3>Fri 15</h3>
+    <ol>
+      <li class="tomato" style="--t:9;--h:.5">Stand-up</li>
+      <li class="pink" style="--t:9.5;--h:1">Demo</li>
+      <li class="green" style="--t:10.5;--h:1">1:1 Mara</li>
+      <li class="marigold" style="--t:12;--h:1" data-from="thu">Vendor call</li>
+      <li class="blue" style="--t:14;--h:3">Quarter close</li>
+    </ol>
+  </div>
+</section>
+<script src="main.js"></script>
+</body>
+</html>

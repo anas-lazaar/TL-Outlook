@@ -1,0 +1,55 @@
+@font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:block}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{container-type:inline-size;background:#2a5fb0}
+
+.casa{
+  --u:calc(100cqw/1600);
+  --dusk:0;                          /* 0 is day, 1 is dusk */
+  --word:#fff;--haze:#e4edf9;        /* the letters, and the haze at their feet */
+  position:relative;overflow:hidden;isolation:isolate;
+  width:100%;height:calc(1000*var(--u));
+  color:#fff;
+  font:500 calc(27*var(--u))/calc(34*var(--u)) "Familjen Grotesk",sans-serif;letter-spacing:-.012em;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;
+}
+.casa a{color:inherit;text-decoration:none}
+
+.sky,.land{position:absolute;left:0;width:100%;display:block}
+.sky{top:0;height:100%;object-fit:cover}
+.land{top:calc(439.5*var(--u));height:calc(298.5*var(--u))}
+
+h1{
+  position:absolute;left:0;top:0;width:100%;height:100%;
+  font-size:calc(474*var(--u));line-height:1;font-weight:500;white-space:nowrap;
+}
+h1 span{
+  position:absolute;letter-spacing:0;padding:0 .08em .25em 0;
+  background:linear-gradient(var(--word) 58%,var(--haze) 74%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  top:calc(178*var(--u));
+}
+.night{opacity:var(--dusk)}
+.casa.is-dusk{--dusk:1;--word:#fcdcc2;--haze:#f8c49e}
+
+header{position:absolute;left:calc(48*var(--u));right:calc(48*var(--u));top:calc(40*var(--u));display:flex;justify-content:space-between;align-items:baseline}
+nav{display:flex;gap:calc(32*var(--u));font-size:calc(19*var(--u))}
+.caption{position:absolute;left:calc(48*var(--u));bottom:calc(43*var(--u));text-shadow:none}
+.button{
+  position:absolute;right:calc(48*var(--u));bottom:calc(48*var(--u));
+  height:calc(60*var(--u));padding:0 calc(26*var(--u));
+  font-size:calc(19*var(--u));line-height:calc(59*var(--u));letter-spacing:0;
+  color:#14161a!important;background:#fff;
+}
+
+/* Phone: the word turns and climbs the sky behind the house. */
+@media (max-width:700px){
+  .casa{--u:calc(100cqw/390);height:calc(844*var(--u));font-size:calc(20*var(--u));line-height:calc(25*var(--u))}
+  .land{top:calc(520*var(--u));height:calc(180*var(--u))}
+  h1{font-size:calc(186*var(--u));left:calc(120*var(--u));top:calc(655*var(--u));width:calc(640*var(--u));height:1em;transform-origin:0 0;transform:rotate(-90deg)}
+  h1 span{top:0;background:var(--word);-webkit-background-clip:text;background-clip:text}
+  h1.flat{transform:none;left:0;top:calc(430*var(--u));width:100%;font-size:calc(110*var(--u))}
+  header{left:calc(20*var(--u));right:calc(20*var(--u));top:calc(18*var(--u))}
+  nav{gap:calc(16*var(--u));font-size:calc(17*var(--u))}
+  .caption{left:calc(20*var(--u));right:calc(20*var(--u));bottom:calc(84*var(--u))}
+  .button{left:calc(20*var(--u));right:calc(20*var(--u));bottom:calc(18*var(--u));height:calc(52*var(--u));line-height:calc(51*var(--u));text-align:center;font-size:calc(18*var(--u))}
+}
