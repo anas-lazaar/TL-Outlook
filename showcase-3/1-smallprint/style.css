@@ -10,7 +10,7 @@ body{container-type:inline-size;background:#fff}
   --u:calc(100cqw/1600);
   --ink:#0c0c0c;--grey:#929290;--yellow:#ffe600;
   --rule-y:596;                     /* the rule never moves; the contract comes to it */
-  position:relative;overflow:hidden;
+  position:relative;overflow:clip;
   width:100%;height:calc(1000*var(--u));
   background:#fff;color:var(--ink);
   font:600 calc(27*var(--u))/calc(34*var(--u)) "Stack Sans Headline",sans-serif;
@@ -34,7 +34,7 @@ h1 span:nth-child(4){margin-left:calc(-1*var(--u))}
 
 .note{position:absolute;left:calc(48*var(--u));top:calc((var(--rule-y) - 18)*var(--u))}
 .note span{display:block;white-space:nowrap}
-.rule{position:absolute;height:calc(2*var(--u));background:var(--ink);top:calc((var(--rule-y) - 1)*var(--u))}
+.rule{position:absolute;height:calc(2*var(--u));background:var(--ink);top:calc((var(--rule-y) - 1)*var(--u));transform-origin:100% 0}
 
 .act{position:absolute;left:calc(48*var(--u));bottom:calc(48*var(--u));display:flex;align-items:center;gap:calc(26*var(--u))}
 .act p{font-weight:400;color:#5c5c5a}
@@ -52,8 +52,13 @@ h1 span:nth-child(4){margin-left:calc(-1*var(--u))}
 }
 .contract dt{font-variant-numeric:lining-nums tabular-nums}
 .contract dd{margin-bottom:calc(24*var(--u));text-wrap:pretty;hyphens:manual;font-variant-numeric:lining-nums}
-mark{background:none;color:inherit}
+.contract,.ink{transform:translateY(var(--y,0))}
+mark{background:none;color:inherit;cursor:pointer;outline:0}
+mark.drawing{background:linear-gradient(90deg,var(--ink) var(--ink-to),var(--grey) var(--ink-to));-webkit-background-clip:text;background-clip:text;color:transparent}
 mark.on{color:var(--ink)}
+mark:focus-visible{text-decoration:underline;text-decoration-thickness:calc(3*var(--u));text-underline-offset:calc(6*var(--u));text-decoration-skip-ink:none}
+.button:focus-visible{outline:calc(3*var(--u)) solid var(--ink);outline-offset:calc(4*var(--u))}
+@media (hover:hover){.button:hover{background:#3a3a38}}
 .ink{position:absolute;left:0;top:0;overflow:visible;width:1px;height:1px}
 .ink path{fill:var(--yellow)}
 
@@ -69,9 +74,9 @@ mark.on{color:var(--ink)}
   .contract dt{float:left;margin-right:calc(11*var(--u))}
   .contract dd{margin-bottom:calc(16*var(--u))}
   .ink{left:calc(20*var(--u))}
-  .slot{display:block;height:calc(80*var(--u))}
+  .slot{display:block;height:0}
   .note{left:calc(36*var(--u));top:calc((var(--rule-y) + 24)*var(--u));z-index:1}
-  .rule{left:calc(20*var(--u))!important;width:calc(2*var(--u))!important;top:calc((var(--rule-y) + 14)*var(--u));height:calc(66*var(--u))}
+  .rule{left:calc(20*var(--u))!important;width:calc(2*var(--u))!important;top:calc((var(--rule-y) + 14)*var(--u));height:calc(66*var(--u));transform-origin:0 0}
   .act{left:0;right:0;bottom:0;display:block}
   .button{height:calc(84*var(--u));padding:calc(17*var(--u)) calc(20*var(--u));line-height:calc(27*var(--u))}
   .act p{position:absolute;left:calc(20*var(--u));bottom:calc(16*var(--u));font-size:calc(17*var(--u));line-height:calc(22*var(--u));color:#b9b9b6;letter-spacing:-.01em;pointer-events:none}

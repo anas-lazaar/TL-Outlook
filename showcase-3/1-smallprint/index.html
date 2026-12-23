@@ -19,9 +19,9 @@
     </h1>
   </div>
 
-  <p class="note" data-note="14.2"><span>Cancel by 2&nbsp;October 2027,</span> <span>or you pay for another year.</span></p>
-  <p class="note" data-note="9.1" hidden><span>The price can go up 11% a&nbsp;year.</span> <span>You can’t say no.</span></p>
-  <p class="note" data-note="17.4" hidden><span>Anything you upload</span> <span>becomes theirs.</span></p>
+  <p class="note" id="n142" data-note="14.2"><span>Cancel by 2&nbsp;October 2027,</span> <span>or you pay for another year.</span></p>
+  <p class="note" id="n91" data-note="9.1" hidden><span>The price can go up 11% a&nbsp;year.</span> <span>You can’t say no.</span></p>
+  <p class="note" id="n174" data-note="17.4" hidden><span>Anything you upload</span> <span>becomes theirs.</span></p>
   <i class="rule" aria-hidden="true"></i>
 
   <div class="act">
@@ -29,14 +29,14 @@
     <p>PDF or Word. <br>First one is free.</p>
   </div>
 
-  <div class="paper" tabindex="-1">
+  <div class="paper">
     <svg class="ink" aria-hidden="true"></svg>
     <dl class="contract">
       <dt>7.2</dt><dd>The Supplier shall answer support requests between 09:00 and 17:30 on working days and shall record each request in writing.</dd>
       <dt>8.1</dt><dd>The Customer shall pay the Fees set out in the Order Form within thirty (30) days of the date of each invoice.</dd>
       <dt>8.2</dt><dd>The Fees are stated exclusive of value added tax, which the Customer shall pay in addition at the rate then in force.</dd>
       <dt>8.3</dt><dd>Interest accrues on any overdue sum at four per cent (4%) a year from the due date until the date of payment.</dd>
-      <dt>9.1</dt><dd>The Supplier <mark id="f91">may increase the Fees once in each calendar year by up to eleven per cent (11%) without the consent of the Customer.</mark><span class="slot"></span> Each increase takes effect on the date stated in the notice given under clause 9.2.</dd>
+      <dt>9.1</dt><dd>The Supplier <mark id="f91" data-clause="9.1" role="button" tabindex="-1" aria-describedby="n91">may increase the Fees once in each calendar year by up to eleven per cent (11%) without the consent of the Customer.</mark><span class="slot"></span> Each increase takes effect on the date stated in the notice given under clause 9.2.</dd>
       <dt>9.2</dt><dd>The Supplier shall give the Customer at least thirty (30) days’ written notice of any increase in the Fees.</dd>
       <dt>9.3</dt><dd>An increase made under clause 9.1 does not entitle the Customer to terminate the Agreement or to withhold payment.</dd>
       <dt>10.1</dt><dd>The Supplier shall make the Service available for at least ninety-nine per cent (99%) of each calendar month, not counting planned maintenance.</dd>
@@ -48,7 +48,7 @@
       <dt>13.2</dt><dd>Subject to clause 13.1, the total liability of each party in any calendar year shall not exceed the Fees payable in that year.</dd>
       <dt>13.3</dt><dd>Neither party is liable for a failure or delay in performing its obligations that results from events beyond its reasonable control.</dd>
       <dt>14.1</dt><dd>The Agreement begins on 1 January 2027 and continues for an initial term of twelve (12) months. The initial term ends on 31 December 2027, unless the Agreement is terminated earlier under clause 15.</dd>
-      <dt>14.2</dt><dd>The Agreement renews for successive periods of twelve (12) months <mark id="f142">unless either party gives written notice at least ninety (90) days before the end of the current term.</mark><span class="slot"></span> Notice given after that date has effect at the end of the following term.</dd>
+      <dt>14.2</dt><dd>The Agreement renews for successive periods of twelve (12) months <mark id="f142" data-clause="14.2" role="button" tabindex="-1" aria-describedby="n142">unless either party gives written notice at least ninety (90) days before the end of the current term.</mark><span class="slot"></span> Notice given after that date has effect at the end of the following term.</dd>
       <dt>14.3</dt><dd>On renewal the Fees continue at the rate then in force, including any increase made under clause 9.1.</dd>
       <dt>15.1</dt><dd>Either party may terminate the Agreement by written notice if the other commits a material breach and does not remedy it within thirty (30) days of being asked to do so.</dd>
       <dt>15.2</dt><dd>On termination the Customer shall pay all Fees due up to the date of termination and shall stop using the Service.</dd>
@@ -57,7 +57,7 @@
       <dt>17.1</dt><dd>The Customer is responsible for the accuracy and legality of all Materials that its users upload.</dd>
       <dt>17.2</dt><dd>The Customer warrants that it is entitled to upload the Materials and that doing so infringes no right of any other person.</dd>
       <dt>17.3</dt><dd>The Supplier may remove any Materials that it reasonably believes to be unlawful.</dd>
-      <dt>17.4</dt><dd>The Customer <mark id="f174">assigns to the Supplier all rights in any Materials uploaded to the Service,</mark><span class="slot"></span> with effect from the time of upload and without further payment.</dd>
+      <dt>17.4</dt><dd>The Customer <mark id="f174" data-clause="17.4" role="button" tabindex="-1" aria-describedby="n174">assigns to the Supplier all rights in any Materials uploaded to the Service,</mark><span class="slot"></span> with effect from the time of upload and without further payment.</dd>
       <dt>17.5</dt><dd>The assignment in clause 17.4 continues after the Agreement ends, whatever the reason for its ending.</dd>
       <dt>18.1</dt><dd>Notices shall be in writing and sent to the address given in the Order Form. A notice sent by email is received on the next working day.</dd>
       <dt>18.2</dt><dd>A change to the Agreement has effect only if it is made in writing and signed by both parties.</dd>
@@ -65,6 +65,7 @@
     </dl>
   </div>
 </section>
+<script src="../clock.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
