@@ -1,5 +1,6 @@
 (() => {
-  const root = document.querySelector('.sieve');
+  const root = document.querySelector('.sieve'), slider = root.querySelector('#rate'), percent = root.querySelector('output');
+  const field = root.querySelector('#invoice'), copy = field.previousElementSibling, edge = root.querySelector('.edge'), said = root.querySelector('p.said');
 
   /* Left and right ink edges of each glyph in em, Anybody 800, at width 50, 75, 100, 125 and 150. */
   const INK = {
@@ -31,52 +32,131 @@
     if (a === '1' && b !== ',') g *= .9;
     return g;
   }
-  function set(text, w) {
-    let x = 0; const out = [];
-    [...text].forEach((ch, i) => {
-      const [l, r] = at(ch, w);
-      if (i) x += gap(text[i - 1], ch, w);
-      out.push([ch, x - l]); x += r - l;
+  /* While a number counts, narrow digits take as much space as the others, so nothing shakes. At rest each one gets its own. */
+  const DIGITS = [...'0123456789'];
+  function ink(ch, w, even) {
+    const [l, r] = at(ch, w); if (!even || ch === '€' || ch === ',') return [l, r];
+    const mean = DIGITS.reduce((s, d) => { const [a, b] = at(d, w); return s + b - a; }, 0) / 10, more = Math.max(0, mean - r + l) / 2 * even;
+    return [l - more, r + more];
+  }
+
+  /* ---- a number: up to seven places from left to right ---- */
+  function number(el) {
+    el.innerHTML = '<span class="said"></span>' + '<span aria-hidden="true"></span>'.repeat(7);
+    const read = el.firstChild, spans = [...el.querySelectorAll('[aria-hidden]')];
+    const places = ['€', 4, 3, ',', 2, 1, 0].map((key, i) => ({ key, el: spans[i], ch: '' }));
+    let used = [], shown = 0, was = 0, late = 0;                            /* late: how far the line still is from its new length, 1 to 0 */
+    const line = (w, even) => {
+      let x = 0, before = null;
+      for (const p of used) { const [l, r] = ink(p.ch, w, even); if (before) x += gap(before, p.ch, w); p.x = x - l; x += r - l; before = p.ch; }
+      return x;
+    };
+    return {
+      value(n) {
+        const d = [...String(n)].reverse(), old = used.length;
+        used = places.filter(p => p.key === '€' || (p.key === ',' ? d.length > 3 : p.key < d.length));
+        for (const p of places) p.el.style.visibility = used.includes(p) ? '' : 'hidden';
+        for (const p of used) { const ch = typeof p.key === 'number' ? d[p.key] : p.key; if (ch !== p.ch) p.el.textContent = p.ch = ch; }
+        if (old && old !== used.length && shown) { was = shown; late = 1; }
+      },
+      step(dt) { if (!late) return false; late = Math.max(0, late - dt / 260); return true; },
+      say(text) { if (read.textContent !== text) read.textContent = text; },
+      /* As tall as the band allows, then as wide as the typeface can stretch; y is the baseline.
+         With one digit more or less the line keeps its length at first: the digits are squeezed or spread, then move to the new length. */
+      draw(x, y, size, room, even) {
+        size = Math.min(size, room / line(50, even));
+        const best = Math.min(room, line(150, even) * size), k = late * late * (3 - 2 * late), long = best + (Math.min(room, was) - best) * k;
+        let lo = 50, hi = 150; if (line(150, even) * size <= long) lo = 150; else for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; line(m, even) * size > long ? hi = m : lo = m; }
+        const bare = line(lo, even) * size, tight = Math.min(1, long / bare), spread = Math.max(0, long - bare) / (used.length - 1); shown = long;
+        el.style.fontSize = size.toFixed(3) + 'px'; el.style.fontVariationSettings = `"wdth" ${lo.toFixed(2)}`;
+        const base = .5 + (.795 - .24) / 2;                               /* ascent .795, descent .24, line-height 1 */
+        used.forEach((p, i) => { p.el.style.transform = `translate(${(x + p.x * size * tight + spread * i).toFixed(2)}px,${(y - base * size).toFixed(2)}px)${tight < .999 ? ` scaleX(${tight.toFixed(4)})` : ''}`; });
+        return { size, w: lo };
+      },
+      rest() { late = 0; }
+    };
+  }
+  const keep = number(root.querySelector('[data-num=keep]')), tax = number(root.querySelector('[data-num=tax]'));
+
+  /* ---- one moment ---- */
+  const small = matchMedia('(max-width:700px)');
+  /* foot and top: the space kept free under the baseline and over the number. The lower band has two sets, for a rate of 15% and for 27% or more. */
+  const WIDE = { base: 1600, tall: 1000, x: 48, keep: { room: 1504, foot: 127, top: 146.7 }, tax: { room: 1084, least: 150, full: 270, top: [22, 36.6], foot: [62, 89] } };
+  const PHONE = { base: 390, tall: 844, x: 20, keep: { room: 350, foot: 74, top: 281 }, tax: { room: 350, least: 126.6, full: 227.9, top: [9, 18], foot: [93, 138] } };
+  const goal = { pct: 27, sum: 4000 }, now = { rate: 0, sum: 4000, even: 0 };
+
+  function draw() {
+    const P = small.matches ? PHONE : WIDE, u = root.clientWidth / P.base, T = P.tax, mix = (a, t) => a[0] + (a[1] - a[0]) * t;
+    const low = now.rate * P.tall, high = P.tall - low, s = Math.min(1, Math.max(0, (low - T.least) / (T.full - T.least))), rise = Math.min(1, low / T.least);
+    root.style.setProperty('--rate', now.rate.toFixed(5)); root.style.setProperty('--s', s.toFixed(4));
+    root.style.setProperty('--at', (Math.min(1, Math.max(0, ((first || !now.rate ? goal.pct / 100 : now.rate) - .15) / .35))).toFixed(4));
+
+    /* The tax is counted, the rest is what is left, so the two always make the invoice. Round amounts are counted in tens. */
+    const ten = goal.sum * goal.pct % 1000 === 0 ? 10 : 1, sum = Math.round(now.sum / ten) * ten, part = Math.round(now.sum * now.rate / ten) * ten;
+    keep.value(sum - part); tax.value(part); if (rise < 1) tax.rest();   /* too small to see the digits stretch */
+
+    const floor = high - P.keep.foot;
+    window.__sieve = { keep: keep.draw(P.x * u, floor * u, (floor - P.keep.top) / CAP * u, P.keep.room * u, now.even), sum, part };
+    const box = Math.max(low, T.least), foot = mix(T.foot, s), top = mix(T.top, s);
+    window.__sieve.tax = tax.draw(P.x * u, (box - foot) * rise * u, Math.max(.01, (box - foot - top) * rise / CAP) * u, T.room * u, now.even);
+  }
+
+  const euro = n => '€' + n.toLocaleString('en-GB');
+  function words() {                                                       /* what is read aloud: only the result, never the counting */
+    const part = Math.round(goal.sum * goal.pct / 100), a = euro(goal.sum - part), b = euro(part);
+    keep.say(a); tax.say(b); percent.textContent = goal.pct + '%'; slider.setAttribute('aria-valuetext', `${goal.pct}%, ${b} for tax, ${a} to spend`);
+    return `${a} to spend, ${b} for tax`;
+  }
+
+  /* ---- one clock for the band, the count and the width of the digits ---- */
+  const hall = clock.scene(); let first = null;
+  function finish() { now.rate = goal.pct / 100; now.sum = goal.sum; now.even = 0; draw(); keep.rest(); tax.rest(); draw(); }
+  function go() {
+    words(); if (clock.calm) return finish(); if (hall.busy) return;
+    hall.each(dt => {
+      let far;
+      if (first) {                                                         /* the signature move: 1.4 seconds */
+        first.t += dt; const t = Math.max(0, Math.min(1, (first.t - 700) / 1400));
+        now.rate = goal.pct / 100 * clock.ease(t); far = t < .72; if (t === 1) first = null; else if (!t) return;
+      } else {
+        const f = 1 - Math.exp(-dt / 75), r = goal.pct / 100;
+        now.rate += (r - now.rate) * f; now.sum += (goal.sum - now.sum) * f;
+        if (Math.abs(r - now.rate) < .0002) now.rate = r;
+        if (Math.abs(goal.sum - now.sum) < .5) now.sum = goal.sum;
+        far = now.rate !== r || now.sum !== goal.sum;
+      }
+      now.even = far ? Math.min(1, now.even + dt / 120) : Math.max(0, now.even - dt / 320);
+      const a = keep.step(dt), b = tax.step(dt); draw();
+      if (!first && !far && !now.even && !a && !b) return false;
     });
-    return { out, width: x };
   }
+  const rate = p => { p = Math.min(50, Math.max(15, Math.round(p))); if (p === goal.pct && !first) return; goal.pct = p; slider.value = p; first = null; go(); };
 
-  /* As tall as the band allows, then as wide as the typeface can stretch. */
-  function solve(text, size, room) {
-    let lo = 50, hi = 150;
-    if (set(text, 150).width * size <= room) return { size, w: 150 };
-    if (set(text, 50).width * size >= room) return { size: room / set(text, 50).width, w: 50 };
-    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; set(text, m).width * size > room ? hi = m : lo = m; }
-    return { size, w: lo };
-  }
+  slider.addEventListener('input', () => rate(+slider.value));
+  edge.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); edge.setPointerCapture(e.pointerId); edge.classList.add('held'); });
+  edge.addEventListener('pointermove', e => { if (!edge.classList.contains('held')) return; const r = root.getBoundingClientRect(); rate((r.bottom - e.clientY) / r.height * 100); });
+  for (const t of ['pointerup', 'pointercancel']) edge.addEventListener(t, () => edge.classList.remove('held'));
 
-  function place(el, text, { x, y, size, room }) {     /* y is the baseline */
-    const s = solve(text, size, room), line = set(text, s.w);
-    if (el.dataset.text !== text) {
-      el.dataset.text = text;
-      el.innerHTML = `<span class="said">${text}</span>` + [...text].map(c => `<span aria-hidden="true">${c}</span>`).join('');
-    }
-    el.style.fontSize = s.size + 'px';
-    el.style.fontVariationSettings = `"wdth" ${s.w.toFixed(2)}`;
-    const spans = el.querySelectorAll('span[aria-hidden]');
-    const base = .5 + (.795 - .24) / 2;                        /* ascent .795, descent .24, line-height 1 */
-    line.out.forEach(([, gx], i) => { spans[i].style.transform = `translate(${(x + gx * s.size).toFixed(2)}px,${(y - base * s.size).toFixed(2)}px)`; });
-    return s;
-  }
+  /* The amount in the sentence: thousands are grouped while you type, and the numbers follow as soon as it is a real amount. */
+  const plain = () => field.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 5);
+  const show = (text, left) => { field.value = text; copy.textContent = text || ' '; if (left != null) { let i = 0; while (left && i < text.length) if (/\d/.test(text[i++])) left--; field.setSelectionRange(i, i); } };
+  field.addEventListener('input', () => {
+    const left = field.value.slice(0, field.selectionStart).replace(/\D/g, '').replace(/^0+/, '').length, d = plain();
+    show(d ? (+d).toLocaleString('en-GB') : '', left);
+    if (+d >= 100) { goal.sum = +d; first = null; go(); }
+  });
+  field.addEventListener('focus', () => field.select());
+  field.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') field.blur(); });
+  field.addEventListener('blur', () => {                                   /* an empty field goes back, a small amount becomes 100 */
+    const d = plain(); if (d && +d < 100) { goal.sum = 100; first = null; }
+    show(goal.sum.toLocaleString('en-GB')); go(); said.textContent = words();
+  });
 
-  const euro = n => '€' + Math.round(n).toLocaleString('en-GB');
-  function layout(invoice = 4000, rate = .27) {
-    const phone = matchMedia('(max-width:700px)').matches, W = root.clientWidth, u = W / (phone ? 390 : 1600);
-    const H = root.clientHeight, top = H * (1 - rate), bottom = H * rate, tax = Math.round(invoice * rate);
-    const keep = root.querySelector('[data-num=keep]'), due = root.querySelector('[data-num=tax]');
-    const P = phone
-      ? { x: 20, room: 350, keep: { y: 542, size: 400 }, tax: { y: 62, size: 72 } }
-      : { x: 48, room: 1504, keep: { y: 603, size: 676 }, tax: { y: 181, size: 214, room: 1084 } };
-    const a = place(keep, euro(invoice - tax), { x: P.x * u, y: P.keep.y * u, size: P.keep.size * u, room: P.room * u });
-    const b = place(due, euro(tax), { x: P.x * u, y: P.tax.y * u, size: P.tax.size * u, room: (P.tax.room || P.room) * u });
-    window.__sieve = { a, b };
-  }
-
-  Promise.all([document.fonts.load('800 100px "Anybody"', '€0,'), document.fonts.ready]).then(() => { layout(); document.documentElement.dataset.ready = ''; });
-  addEventListener('resize', () => layout());
+  Promise.all([document.fonts.load('800 100px "Anybody"', '€0,'), document.fonts.ready]).then(() => {
+    const q = clock.query; if (q.has('rate')) goal.pct = +q.get('rate'); if (q.has('invoice')) goal.sum = now.sum = +q.get('invoice');
+    slider.value = goal.pct; show(goal.sum.toLocaleString('en-GB')); words();
+    if (clock.still || clock.calm) finish(); else { draw(); clock.seen(root, () => { if (now.rate) return; first = { t: 0 }; go(); }); }
+    new ResizeObserver(draw).observe(root);
+    document.documentElement.dataset.ready = '';
+  });
 })();
