@@ -23,6 +23,22 @@ a.alt{background:var(--card);color:var(--ink);font-size:16px;min-height:48px}
 .f div{white-space:pre-wrap;word-break:break-word;font-size:15px}
 .err{background:#fbe0dc;border:2px solid var(--ink);border-radius:10px;padding:12px}
 details{margin-top:18px}summary{cursor:pointer;color:var(--mute);min-height:40px}
+/* Photo mode */
+[hidden]{display:none!important}
+h2{font-size:17px;margin:20px 0 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{background:var(--card);font-size:16px;margin:0}
+button.send{background:var(--cobalt);color:#fff;margin:0 0 8px}
+button.send:disabled{opacity:.45;box-shadow:none;cursor:default}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0}
+.shots:empty{display:none}
+.shot{position:relative;aspect-ratio:3/4;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot button{position:absolute;top:4px;right:4px;width:44px;min-height:44px;margin:0;padding:0;border-radius:50%;background:var(--card);box-shadow:none;font-size:18px}
+.say{font-size:15px;margin:10px 0 0}.say:empty{display:none}
+.say.ok,.say.bad{color:var(--ink);font-weight:600;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.say.ok{background:#dcf0e2}.say.bad{background:#fbe0dc}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -47,6 +63,7 @@ else{
   // 2) Plain mailto (lets Android ask which app)
   const mailto='mailto:'+encodeURIComponent(to).replace(/%40/g,'@').replace(/%2C/g,',')+(mq?'?'+mq:'');
   const fld=(k,v,id)=>v?`<div class="f"><b>${k}<button data-c="${id}">Copy</button></b><div>${esc(v)}</div></div>`:'';
+  if(m.photo)photoMode();else{
   app.innerHTML=`<h1>Open in Outlook</h1><p>Opening Outlook… If it does not open, tap the blue button.</p>
   <a class="btn" id="go" href="${esc(mailIntent)}">Open in Outlook</a>
   <a class="btn alt" href="${esc(mailto)}">Choose another mail app</a>
@@ -55,8 +72,62 @@ else{
   ${fld('To',m.to,'to')}${fld('CC',m.cc,'cc')}${fld('Subject',sub,'subject')}${fld('Body',body,'body')}</details>`;
   // Open Outlook straight away, as if the blue button was tapped. The buttons stay for a second try.
   setTimeout(()=>{try{location.href=mailIntent}catch(_){}},50);
+  }
   app.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const v=m[b.dataset.c]||'';
     try{await navigator.clipboard.writeText(v);b.textContent='Copied'}catch(_){b.textContent='Hold to copy'}setTimeout(()=>b.textContent='Copy',1500)});
+
+  // Emails that need photos (medical note, signed document). TL Desk cannot hand a photo to another app, but this page can:
+  // the phone's share sheet passes the photos, the subject and the text to Outlook. It cannot fill To and CC, so those are copied.
+  // The photos stay in this page's memory. They are never uploaded or saved.
+  function photoMode(){
+    const MAX=10,SIDE=2200; // Chrome shares 10 files at most
+    const what=String(m.photo===true?'document':m.photo),slug=what.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'photo';
+    const shots=[];let adding=0;
+    app.innerHTML=`<h1>Photos: ${esc(what)}</h1><p>Add every page. You can take several photos, one after the other.</p>
+    <div class="two"><button class="pick" id="cam">Take a photo</button><button class="pick" id="lib">Choose photos</button></div>
+    <input type="file" id="camIn" accept="image/*" capture="environment" hidden><input type="file" id="libIn" accept="image/*" multiple hidden>
+    <div class="shots" id="shots"></div><p class="say" id="addSay" role="status"></p>
+    <h2>Send</h2>
+    <button class="send" id="send" disabled>Add a photo first</button>
+    <p id="how">Choose Outlook in the list. The photos, subject and text will be in the email.${to?' The To address is copied for you to paste.':''}</p>
+    <p class="say" id="sendSay" role="status"></p>
+    ${fld('To',m.to,'to')}${fld('CC',m.cc,'cc')}
+    <details id="more"><summary>Outlook is missing something?</summary>
+    ${fld('Subject',sub,'subject')}${fld('Body',body,'body')}
+    <p>This button fills To, CC, subject and text, but no photos. Add them in Outlook with the paperclip.</p>
+    <a class="btn alt" href="${esc(mailIntent)}">Open Outlook without the photos</a></details>`;
+    const $=id=>document.getElementById(id),say=(id,t,c)=>{$(id).textContent=t;$(id).className='say'+(c?' '+c:'')};
+    function draw(){
+      $('shots').innerHTML=shots.map((s,i)=>`<div class="shot"><img src="${s.url}" alt="Photo ${i+1}"><button data-x="${i}" aria-label="Remove photo ${i+1}">✕</button></div>`).join('');
+      const n=shots.length;$('send').disabled=!n||adding>0;
+      $('send').textContent=adding?'Adding…':n?`Send ${n} photo${n>1?'s':''} to Outlook`:'Add a photo first';
+      $('cam').disabled=$('lib').disabled=adding>0||n>=MAX;$('cam').textContent=n?'Take another':'Take a photo'}
+    // Smaller JPEG copy: quick to send, still easy to read, and without the location a phone hides in its photos.
+    async function shrink(f){const u=URL.createObjectURL(f);
+      try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,SIDE/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+        c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+        const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!b)throw new Error('empty');return b}
+      finally{URL.revokeObjectURL(u)}}
+    async function add(input){const files=[...input.files];input.value='';if(!files.length)return;
+      say('addSay','');say('sendSay','');adding++;draw();let bad=0,over=0;
+      for(const f of files){if(shots.length>=MAX){over++;continue}
+        try{const b=await shrink(f);shots.push({b,url:URL.createObjectURL(b)})}catch(_){bad++}}
+      adding--;draw();
+      if(bad)say('addSay',`${bad} photo${bad>1?'s':''} could not be opened. Take a new photo here instead.`,'bad');
+      else if(over)say('addSay',`${MAX} photos is the most you can send in one email. ${over} not added.`,'bad')}
+    $('cam').onclick=()=>$('camIn').click();$('lib').onclick=()=>$('libIn').click();
+    $('camIn').onchange=$('libIn').onchange=e=>add(e.target);
+    $('shots').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;URL.revokeObjectURL(shots.splice(+b.dataset.x,1)[0].url);say('addSay','');draw()};
+    $('send').onclick=async()=>{
+      const files=shots.map((s,i)=>new File([s.b],`${slug}-${i+1}.jpg`,{type:'image/jpeg'})),d={files,title:sub,text:body};
+      const stuck=()=>{say('sendSay','This browser cannot pass photos to Outlook. Use the last button on this page, then add the photos with the paperclip.','bad');$('more').open=true};
+      if(!(navigator.share&&navigator.canShare&&navigator.canShare({files})))return stuck();
+      let copied=false;if(m.to)try{await Promise.race([navigator.clipboard.writeText(m.to).then(()=>copied=true),new Promise(r=>setTimeout(r,800))])}catch(_){}
+      try{await navigator.share(d);
+        say('sendSay',(copied?'In Outlook, paste the address in To.':'In Outlook, fill To.')+(m.cc?' Come back here to copy the CC.':'')+' Check the photos, then send.','ok')}
+      catch(e){if(e&&e.name==='AbortError')say('sendSay','Not sent. Your photos are still here.');else stuck()}};
+    draw();
+  }
 }
 }
 </script>
